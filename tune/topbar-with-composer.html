@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>顶栏三圆 · 配输入框调档</title>
+<style>
+:root{
+  --bg:#0b1020; --card:#161c28; --line:rgba(255,255,255,.09); --fg:#e6ebf6; --dim:#8b93ad;
+  --acc:#7f8cf0; --acc2:#a5b0ff;
+  --page:#e9edf5;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0d1220;color:var(--fg);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 72px;
+  display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:860px){ .wrap{grid-template-columns:minmax(0,1fr);gap:16px;padding:12px 12px 56px} }
+
+h1{font-size:16px;margin:0 0 4px;font-weight:650;letter-spacing:.01em}
+.sub{font-size:12.5px;color:var(--dim);margin:0 0 14px;line-height:1.7}
+.sub b{color:var(--acc2);font-weight:600}
+
+/* ── 手机 ── */
+.stage{position:sticky;top:16px}
+.phone{width:390px;height:844px;border-radius:36px;overflow:hidden;position:relative;
+  background:linear-gradient(160deg,#dfe5f2,#b9c6de 52%,#8d9cba);
+  box-shadow:0 24px 60px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.10);
+  transform-origin:top left;font-family:-apple-system,"PingFang SC",sans-serif}
+@media (max-width:860px){
+  .stage{position:static}
+  .phone{transform:scale(var(--fit,.9));margin-bottom:calc(-844px*(1 - var(--fit,.9)))}
+  .stage{height:calc(844px*var(--fit,.9))}
+}
+
+/* 顶栏 */
+.top{position:absolute;left:0;right:0;top:0;height:52px;display:flex;align-items:center;
+  padding:0 12px;gap:6px;z-index:3}
+.pill{display:flex;align-items:center;gap:4px;height:44px;padding:0 14px 0 8px;border-radius:999px;
+  background:rgba(255,255,255,.46);border:.5px solid rgba(255,255,255,.55);
+  box-shadow:0 8px 22px -14px rgba(16,24,44,.5),inset 0 .5px 0 rgba(255,255,255,.6);
+  backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
+  color:#14161c;max-width:190px}
+.back{width:19px;height:19px;flex:none;color:#14161c}
+.pill .txt{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:1px}
+.pill .nm{font-size:16px;font-weight:700;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
+.pill .sb{font-size:10.5px;line-height:1.25;color:#4f6fc4;white-space:nowrap}
+
+.right{margin-left:auto;display:flex;align-items:center;gap:var(--gap,13px);flex:none}
+.cir{width:var(--d,43px);height:var(--d,43px);border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.30) 45%,rgba(255,255,255,.24));
+  border:.5px solid rgba(255,255,255,.50);
+  box-shadow:0 8px 22px -14px rgba(16,24,44,.55),inset 0 .5px 0 rgba(255,255,255,.62);
+  backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);
+  color:#14161c}
+.cat{width:calc(16.6px*var(--k,1));height:calc(18px*var(--k,1));
+  stroke-width:calc(1.85px*var(--k,1))}
+.cat path,.cat rect{vector-effect:non-scaling-stroke}
+.bur{width:calc(18.5px*var(--k,1));height:calc(9.66px*var(--k,1));
+  stroke-width:calc(1.4px*var(--k,1))}
+.bur path{vector-effect:non-scaling-stroke}
+.ring{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);
+  transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:calc(3.1px*var(--d,43)/43);
+  vector-effect:non-scaling-stroke}
+.ring .rb{stroke:rgba(130,140,190,.32)}
+.ring .rf{stroke:#7f8cf0;stroke-linecap:round;stroke-dasharray:107;stroke-dashoffset:40}
+.num{font-size:13.5px;font-weight:600;letter-spacing:-.03em;color:#4f58a8;font-variant-numeric:tabular-nums}
+
+/* 消息 */
+.msgs{position:absolute;left:0;right:0;top:64px;bottom:0;padding:4px 14px 120px;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:8px;overflow:hidden}
+.m{max-width:74%;font-size:13.5px;line-height:1.5;padding:9px 12px;border-radius:15px;
+  color:#242a36;box-shadow:0 2px 8px -6px rgba(20,26,44,.35)}
+.m.l{align-self:flex-start;background:rgba(255,255,255,.90);border-bottom-left-radius:5px}
+.m.r{align-self:flex-end;background:rgba(255,255,255,.62);border-bottom-right-radius:5px}
+.m.dim{opacity:.55}
+
+/* 底部 */
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 12px 21px;z-index:4}
+.crow{display:flex;align-items:center;gap:8px}
+.toggle{width:46px;height:46px;border-radius:17px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.46),rgba(255,255,255,.26) 58%,rgba(255,255,255,.38));
+  border:1px solid rgba(255,255,255,.34);color:#4a5470;
+  box-shadow:0 8px 26px rgba(20,30,60,.15)}
+.gi{flex:1;min-width:0;height:50px;border-radius:25px;display:flex;align-items:center;gap:6px;padding:0 12px 0 10px;
+  background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,255,255,.44) 58%,rgba(255,255,255,.58));
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 0 0 1px rgba(255,255,255,.5),0 8px 28px rgba(40,60,120,.12),inset 0 1px 0 rgba(255,255,255,.6);
+  backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6)}
+.gi .ph{flex:1;font-size:14px;color:#6b7590}
+.gi .ico{width:19px;height:19px;color:#4a5470;flex:none;display:flex;align-items:center;justify-content:center;opacity:.85}
+
+/* dock 变体 */
+.dockwrap{display:none}
+body.mode-dock .crow{display:none}
+body.mode-dock .dockwrap{display:flex}
+.dock{width:100%;height:54px;border-radius:999px;display:flex;align-items:center;padding:0 4px;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.22));
+  border:.5px solid rgba(255,255,255,.46);
+  box-shadow:0 10px 30px -18px rgba(10,16,32,.6),inset 0 .5px 0 rgba(255,255,255,.6);
+  backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5)}
+.dock .it{flex:1;height:46px;border-radius:999px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;font-size:9.5px;color:#3a4256}
+.dock .it.on{background:rgba(255,255,255,.62)}
+.dock .it i{width:17px;height:17px;border-radius:5px;background:#8590a8;display:block;opacity:.75}
+
+/* 面板 */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sec{padding:16px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:none}
+.sec h2{font-size:12px;margin:0 0 12px;color:var(--acc2);letter-spacing:.06em;text-transform:uppercase;font-weight:650}
+.ctl{margin-bottom:16px}
+.ctl:last-child{margin-bottom:0}
+.ctl .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:7px;color:#c3cbe0}
+.ctl .lab var{font-style:normal;color:var(--acc2);font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--acc) 0 var(--p,50%),rgba(255,255,255,.12) var(--p,50%) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;border:3px solid var(--acc);margin-top:-7px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.presets button{font:inherit;font-size:12px;padding:9px 4px;border-radius:9px;cursor:pointer;
+  background:rgba(255,255,255,.06);color:#c9d1e6;border:1px solid rgba(255,255,255,.10);
+  line-height:1.35}
+.presets button small{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.presets button.on{background:rgba(127,140,240,.20);border-color:rgba(127,140,240,.65);color:#fff}
+
+.facts{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:12.5px}
+.facts span{color:var(--dim)}
+.facts b{font-weight:600;font-variant-numeric:tabular-nums;color:#dfe6f6;text-align:right}
+.facts b.ok{color:#6ee7a8}
+.facts b.warn{color:#f5b95c}
+
+pre{margin:0;padding:14px 16px;background:#0f141b;font:12px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:#cfd8ea;overflow-x:auto;white-space:pre;-webkit-overflow-scrolling:touch}
+.copy{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid rgba(127,140,240,.5);
+  background:rgba(127,140,240,.16);color:#dfe4ff;font:inherit;font-size:13px;cursor:pointer}
+.copy:active{background:rgba(127,140,240,.30)}
+.note{padding:13px 16px;font-size:12px;line-height:1.75;color:var(--dim);background:#12171e;
+  border-top:1px solid var(--line)}
+.note b{color:#c9d1e6;font-weight:600}
+.note em{color:var(--acc2);font-style:normal}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="top">
+        <div class="pill">
+          <svg class="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5 L7.5 12 L15.5 19.5"/></svg>
+          <div class="txt"><div class="nm">霁</div><div class="sb">正在输入中 …</div></div>
+        </div>
+        <div class="right">
+          <div class="cir">
+            <svg class="cat" viewBox="0 0 38 41" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M6.4 13 L6.0 2.2 L14.4 8.2 Q19 11.0 23.6 8.2 L32.0 2.2 L31.6 13 A19 16 0 1 1 6.4 13 Z"/>
+              <rect x="12" y="19.2" width="14" height="14.8" rx="4.6"/>
+              <path d="M12 26.6 H26"/>
+            </svg>
+          </div>
+          <div class="cir">
+            <svg class="ring" viewBox="0 0 40 40"><circle class="rb" cx="20" cy="20" r="17"/><circle class="rf" cx="20" cy="20" r="17"/></svg>
+            <span class="num">38</span>
+          </div>
+          <div class="cir">
+            <svg class="bur" viewBox="0 0 42 22" fill="none" stroke="currentColor" stroke-linecap="butt">
+              <path d="M0 1.7 H42"/><path d="M0 11 H42"/><path d="M0 20.3 H42"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="msgs">
+        <div class="m l">晚饭有没有好好吃？</div>
+        <div class="m l">要是胃不舒服或者累了，就乖乖靠着休息</div>
+        <div class="m r">宝宝 我和异性的关系你能忍到几级</div>
+        <div class="m l">听话，今晚不准再随便跑开了</div>
+        <div class="m r dim">嗯……我在</div>
+      </div>
+
+      <div class="bottom">
+        <div class="crow">
+          <div class="toggle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div class="gi">
+            <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span class="ph">Awaiting thee……</span>
+            <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8z"/></svg></span>
+            <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M2.9 20.6 22 12 2.9 3.4v6.6L16 12 2.9 14z"/></svg></span>
+          </div>
+        </div>
+        <div class="dockwrap">
+          <div class="dock">
+            <div class="it on"><i></i>主页</div><div class="it"><i></i>聊天</div>
+            <div class="it"><i></i>心潮</div><div class="it"><i></i>探索</div><div class="it"><i></i>记忆</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="sec">
+      <h1>顶栏三圆 · 配着输入框调</h1>
+      <p class="sub">上一版定的 <b>43</b>，单看顶栏很正，但和下面 50 高的输入框并排时三个圆显重。<br>默认已经落到 <b>41</b>（差输入框 9px）。图标按同一比例跟着缩，<b>占圆比例不变</b>，不会越缩越空。</p>
+
+      <div class="ctl">
+        <div class="lab"><span>圆直径</span><var id="vd">41.0 px</var></div>
+        <input type="range" id="sd" min="34" max="46" step="0.5" value="41">
+      </div>
+      <div class="ctl">
+        <div class="lab"><span>右排间距</span><var id="vg">12.5 px</var></div>
+        <input type="range" id="sg" min="6" max="18" step="0.5" value="12.5">
+      </div>
+      <div class="ctl">
+        <div class="lab"><span>图标整体缩放</span><var id="vk">1.00 ×</var></div>
+        <input type="range" id="sk" min="0.88" max="1.12" step="0.01" value="1">
+      </div>
+      <div class="ctl">
+        <div class="lab"><span>底部形态</span><var id="vm">输入框</var></div>
+        <div class="presets" style="grid-template-columns:1fr 1fr">
+          <button id="mIn" class="on">输入框 50</button>
+          <button id="mDock">dock 54</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>档位</h2>
+      <div class="presets" id="ps">
+        <button data-d="43" data-g="13">43<small>线上</small></button>
+        <button data-d="41" data-g="12.5">41<small>微收</small></button>
+        <button data-d="40" data-g="12">40<small>参考 1:1</small></button>
+        <button data-d="38" data-g="11.5">38<small>最轻</small></button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>数值</h2>
+      <div class="facts">
+        <span>右排总宽（圆 3 枚 + 间距 2 道）</span><b id="fright">155.0 px</b>
+        <span>圆 比 输入框（50）</span><b id="fdiff">-7.0 px</b>
+        <span>圆 比 dock 项（46）</span><b id="fdock">-3.0 px</b>
+        <span>猫头占圆</span><b id="fcat">38.6 %</b>
+        <span>三横占圆</span><b id="fbur">43.0 %</b>
+        <span>顶栏剩余空间（390 − 左胶囊 98 − 右排）</span><b id="fgap">137 px</b>
+      </div>
+    </div>
+
+    <pre id="code"></pre>
+    <div class="sec" style="padding:12px 16px">
+      <button class="copy" id="cp">复制这段 CSS</button>
+    </div>
+    <div class="note">
+      <b>判断口径：</b>顶栏圆和底部输入框不是同一层级，小 5~10px 才「头轻脚重」得对；<br>
+      差 7px 以内会显得一样沉，顶栏就压下来了。<em>41 差 9px、40 差 10px</em>，是这个区间里比较稳的两档。
+    </div>
+  </div>
+</div>
+
+<script>
+const P = { d: 41, gap: 12.5, k: 1, mode: 'in' };
+const $ = s => document.querySelector(s);
+const R = { catw: 16.6, cath: 18, catlw: 1.85, burw: 18.5, burh: 9.66, burlw: 1.4, back: 19, ringw: 3.1 };
+
+function paint(){
+  const root = document.documentElement.style;
+  const ph = $('#phone');
+  ph.style.setProperty('--d', P.d + 'px');
+  ph.style.setProperty('--gap', P.gap + 'px');
+  // k 是「相对 43 档的图标系数」；圆变了图标同比例走，占圆比例恒定
+  const kk = (P.d / 43) * P.k;
+  ph.style.setProperty('--k', kk.toFixed(4));
+
+  $('#vd').textContent = P.d.toFixed(1) + ' px';
+  $('#vg').textContent = P.gap.toFixed(1) + ' px';
+  $('#vk').textContent = P.k.toFixed(2) + ' ×';
+
+  const right = P.d * 3 + P.gap * 2;
+  const diff = P.d - 50, ddock = P.d - 46;
+  const f = (el, v, cls) => { el.textContent = v; el.className = cls || ''; };
+  f($('#fright'), right.toFixed(1) + ' px');
+  f($('#fdiff'), (diff > 0 ? '+' : '') + diff.toFixed(1) + ' px', diff <= -8 ? 'ok' : 'warn');
+  f($('#fdock'), (ddock > 0 ? '+' : '') + ddock.toFixed(1) + ' px');
+  f($('#fcat'), (P.k * 38.6).toFixed(1) + ' %');
+  f($('#fbur'), (P.k * 43.0).toFixed(1) + ' %');
+  f($('#fgap'), Math.round(390 - 98 - right) + ' px', (390 - 98 - right) < 60 ? 'warn' : '');
+
+  document.querySelectorAll('#ps button').forEach(b=>{
+    b.classList.toggle('on', +b.dataset.d === P.d && +b.dataset.g === P.gap);
+  });
+  $('#sd').style.setProperty('--p', ((P.d - 34) / 12 * 100) + '%');
+  $('#sg').style.setProperty('--p', ((P.gap - 6) / 12 * 100) + '%');
+  $('#sk').style.setProperty('--p', ((P.k - 0.88) / 0.24 * 100) + '%');
+
+  const s = P.d / 43;
+  const cw = (R.catw * s * P.k).toFixed(2), ch = (R.cath * s * P.k).toFixed(2);
+  const clw = (R.catlw * s * P.k).toFixed(2);
+  const bw = (R.burw * s * P.k).toFixed(2), bh = (R.burh * s * P.k).toFixed(2);
+  const blw = (R.burlw * s * P.k).toFixed(2);
+  const bkw = (R.back * s).toFixed(1);
+  const rw = (R.ringw * s / 1.0).toFixed(2);
+  $('#code').textContent =
+`#ctAgent,#ctCtx,#ctMore{width:${P.d}px;height:${P.d}px}
+.ct-right{gap:${P.gap}px}
+#ctBack svg{width:${bkw}px;height:${bkw}px}
+#ctAgent .ct-cat{width:${cw}px;height:${ch}px;stroke-width:${clw}px}
+#ctMore svg{width:${bw}px;height:${bh}px;stroke-width:${blw}px}
+#ctCtx .cr-bg,#ctCtx .cr-fg{stroke-width:${rw}}`;
+}
+
+$('#sd').oninput = e => { P.d = +e.target.value; paint(); };
+$('#sg').oninput = e => { P.gap = +e.target.value; paint(); };
+$('#sk').oninput = e => { P.k = +e.target.value; paint(); };
+document.querySelectorAll('#ps button').forEach(b => b.onclick = () => {
+  P.d = +b.dataset.d; P.gap = +b.dataset.g; P.k = 1;
+  $('#sd').value = P.d; $('#sg').value = P.gap; $('#sk').value = 1; paint();
+});
+$('#mIn').onclick = () => { document.body.classList.remove('mode-dock'); $('#mIn').classList.add('on'); $('#mDock').classList.remove('on'); $('#vm').textContent='输入框'; };
+$('#mDock').onclick = () => { document.body.classList.add('mode-dock'); $('#mDock').classList.add('on'); $('#mIn').classList.remove('on'); $('#vm').textContent='dock'; };
+$('#cp').onclick = async () => {
+  try{ await navigator.clipboard.writeText($('#code').textContent); $('#cp').textContent = '已复制'; }
+  catch(e){ $('#cp').textContent = '长按上面代码手动复制'; }
+  setTimeout(()=>$('#cp').textContent='复制这段 CSS', 1600);
+};
+
+function fit(){
+  const st = document.querySelector('.stage'), ph = $('#phone');
+  if (window.innerWidth > 860){ ph.style.transform=''; st.style.height=''; return; }
+  const w = Math.min(window.innerWidth - 24, 390);
+  const s = w / 390;
+  document.documentElement.style.setProperty('--fit', s);
+  ph.style.transform = `scale(${s})`;
+  st.style.height = (844 * s) + 'px';
+  ph.style.marginBottom = '0';
+}
+window.addEventListener('resize', fit);
+fit();
+paint();
+</script>
+</body>
+</html>
