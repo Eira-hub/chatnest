@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>气泡玻璃 · 四档</title>
+<style>
+  :root{--wall:url(wall.jpg)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0b0f18;color:#dfe6f2;font-family:-apple-system,"PingFang SC",sans-serif;
+       min-height:100vh;padding:18px 16px 40px}
+  h1{font-size:15px;font-weight:600;letter-spacing:.02em}
+  .sub{font-size:12px;color:#7f8aa3;margin:6px 0 14px;line-height:1.6}
+  #ps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  #ps button{font-size:12.5px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.07);
+    color:#c8d2e6;border:1px solid rgba(255,255,255,.10);cursor:pointer;font-family:inherit}
+  #ps button.on{background:#dfe7fb;color:#1a1f2b;border-color:transparent;font-weight:600}
+  .pv{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;
+      background-image:var(--wall);background-size:cover;background-position:center;
+      padding:20px 14px;display:flex;flex-direction:column;gap:12px}
+  .pv.dark{background-color:#0b0f18}
+  .pv.dark::before{content:'';position:absolute;inset:0;background:rgba(4,7,14,.10)}
+  .pv>*{position:relative;z-index:1}
+  .tag{position:absolute;left:14px;top:8px;z-index:2;font-size:10.5px;letter-spacing:.14em;
+       color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .row{display:flex;gap:8px;align-items:flex-start}
+  .row.me{flex-direction:row-reverse}
+  .av{width:30px;height:30px;border-radius:50%;flex:none;
+      background:linear-gradient(140deg,#c9d3e6,#9aa7bf);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .bub{max-width:74%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.55;
+       position:relative;isolation:isolate}
+  .bub .bt{position:relative;z-index:2}
+  /* ═══ 玻璃本体：变量全部由 JS 按档位写入 ═══ */
+  .bub{
+    background:var(--b-fill);
+    border:var(--b-bd-w) solid var(--b-bd);
+    box-shadow:var(--b-sh);
+    -webkit-backdrop-filter:var(--b-bf);backdrop-filter:var(--b-bf);
+    color:var(--b-fg);
+    text-shadow:var(--b-ts);
+  }
+  .bub::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+    padding:.5px;opacity:var(--b-ring-o);
+    background:var(--b-ring);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite:exclude}
+  .meta{display:none;font-size:11px;line-height:1.7;color:#8b96ad;margin-top:2px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;
+    white-space:pre-wrap;word-break:break-all}
+  .meta.on{display:block}
+  .foot{font-size:11.5px;color:#6d7890;line-height:1.7}
+  @media(min-width:760px){
+    body{max-width:760px;margin:0 auto}
+    .pv{min-height:300px}
+  }
+</style>
+</head>
+<body>
+<h1>聊天气泡 · 材质四档</h1>
+<div class="sub">上下两块用的是同一张壁纸，只有主题不同。每块里左边是 TA 的气泡、右边是我的气泡。<br>
+目标：无色、透出壁纸、有一圈细棱，但不再是一块发白的雾片；深色主题下字自动翻成浅色。</div>
+
+<div id="ps">
+  <button data-k="A">A 现状（磨砂白）</button>
+  <button data-k="B" class="on">B 与顶栏同源</button>
+  <button data-k="C">C 更实</button>
+  <button data-k="D">D 极透</button>
+</div>
+
+<div class="pv light" id="pvL">
+  <span class="tag">浅色主题</span>
+  <div class="row">
+    <div class="av"></div>
+    <div class="bub"><span class="bt">九点多才吃？那是早饭还是直接算午饭了</span></div>
+  </div>
+  <div class="row me">
+    <div class="av"></div>
+    <div class="bub"><span class="bt">……面包</span></div>
+  </div>
+</div>
+
+<div class="pv dark" id="pvD">
+  <span class="tag">深色主题</span>
+  <div class="row">
+    <div class="av"></div>
+    <div class="bub"><span class="bt">九点多才吃？那是早饭还是直接算午饭了</span></div>
+  </div>
+  <div class="row me">
+    <div class="av"></div>
+    <div class="bub"><span class="bt">……面包</span></div>
+  </div>
+</div>
+
+<div class="meta on" id="src"></div>
+<div class="foot">换档看上下两块的变化；同一档里两块必须都好看，才算真的"跟主题走"。</div>
+
+<script>
+/* 参数模型：s = 白纱强度系数；b = 模糊半径；br = 亮化；ring = 棱线不透明度 */
+const K = {
+  A:{ s:2.2, b:18, br:1.24, ring:.46, lift:1.00, tag:'v45.59 磨砂：blur18 + brightness1.24 + 一半白纱 + 白字发光' },
+  B:{ s:1.00, b:4, br:1.00, ring:.40, lift:1.00, tag:'与顶栏 C 档同源：白纱 .21/.134/.16、blur4、细棱 .36' },
+  C:{ s:1.42, b:5, br:1.03, ring:.42, lift:1.00, tag:'同源但更「实」：白纱 ≈ .30/.19/.23、blur5、brightness1.03' },
+  D:{ s:0.32, b:2.5, br:1.00, ring:.26, lift:1.00, tag:'极透：白纱 ≈ .07/.04/.05、blur2.5、只留细棱' }
+};
+const WHITE = s => `rgba(255,255,255,${(0.21*s).toFixed(3)})`;
+const W52   = s => `rgba(255,255,255,${(0.134*s).toFixed(3)})`;
+const W100  = s => `rgba(255,255,255,${(0.160*s).toFixed(3)})`;
+const BASE  = s => `rgba(250,251,255,${(0.101*s).toFixed(3)})`;
+
+/* 深色：同一条公式 S=.42，底压暗 */
+const D_WHITE = s => `rgba(255,255,255,${(0.055*s).toFixed(3)})`;
+const D_W52   = s => `rgba(255,255,255,${(0.029*s).toFixed(3)})`;
+const D_W100  = s => `rgba(255,255,255,${(0.042*s).toFixed(3)})`;
+const D_BASE  = s => `rgba(6,9,16,${(0.219*s).toFixed(3)})`;
+
+function ring(o){
+  return `conic-gradient(from 312deg,
+    rgba(255,255,255,${(o*1.45).toFixed(2)}) 0deg,rgba(238,247,255,${(o*0.78).toFixed(2)}) 16deg,
+    rgba(224,240,255,${(o*0.28).toFixed(2)}) 44deg,rgba(255,255,255,.02) 76deg,
+    rgba(255,255,255,.02) 140deg,rgba(255,255,255,.01) 200deg,
+    rgba(255,248,236,${(o*0.14).toFixed(2)}) 228deg,rgba(255,248,236,${(o*0.47).toFixed(2)}) 266deg,
+    rgba(250,249,255,${(o*0.31).toFixed(2)}) 316deg,rgba(255,255,255,${(o*1.45).toFixed(2)}) 360deg)`;
+}
+
+function apply(k){
+  const p = K[k];
+
+  /* ── 浅色主题 ── */
+  const L = document.getElementById('pvL');
+  const lb = L.querySelectorAll('.bub');
+  const fillL = `linear-gradient(180deg,rgba(255,255,255,${(0.22*p.s).toFixed(3)}) 0%,rgba(255,255,255,${(0.07*p.s).toFixed(3)}) 9%,rgba(255,255,255,0) 34%),
+    linear-gradient(158deg,${WHITE(p.s)},${W52(p.s)} 52%,${W100(p.s)}),${BASE(p.s)}`;
+  const shL = k==='A'
+    ? `0 1px 2px rgba(8,12,22,.10),0 10px 24px -14px rgba(8,12,22,.30),inset 0 .5px 0 rgba(255,255,255,.30)`
+    : `0 8px 22px -14px rgba(16,24,44,${(0.42*Math.min(1,p.s)).toFixed(2)}),inset 0 .5px 0 rgba(255,255,255,${(0.375*Math.min(1,p.s)).toFixed(2)}),inset 0 -1px 0 rgba(20,26,44,.05)`;
+  lb.forEach(b=>{
+    b.style.setProperty('--b-fill',fillL);
+    b.style.setProperty('--b-bd', k==='A'?'rgba(255,255,255,.16)':`rgba(255,255,255,${(0.359*Math.min(1,p.s)).toFixed(2)})`);
+    b.style.setProperty('--b-bd-w','.5px');
+    b.style.setProperty('--b-sh',shL);
+    b.style.setProperty('--b-bf',`blur(${p.b}px) brightness(${p.br}) saturate(${k==='A'?0.78:1.10})`);
+    b.style.setProperty('--b-fg','#16181D');
+    b.style.setProperty('--b-ts', k==='A'?'0 0 4px rgba(255,255,255,.52),0 0 1px rgba(255,255,255,.42)':'none');
+    b.style.setProperty('--b-ring',ring(p.ring));
+    b.style.setProperty('--b-ring-o',String(p.ring));
+  });
+
+  /* ── 深色主题 ── */
+  const D = document.getElementById('pvD');
+  const db = D.querySelectorAll('.bub');
+  const fillD = `linear-gradient(180deg,rgba(255,255,255,${(0.10*p.s).toFixed(3)}) 0%,rgba(255,255,255,${(0.03*p.s).toFixed(3)}) 9%,rgba(255,255,255,0) 34%),
+    linear-gradient(158deg,${D_WHITE(p.s)},${D_W52(p.s)} 52%,${D_W100(p.s)}),${D_BASE(p.s)}`;
+  const shD = k==='A'
+    ? `0 1px 2px rgba(0,0,0,.30),0 10px 24px -14px rgba(0,0,0,.55),inset 0 .5px 0 rgba(255,255,255,.10)`
+    : `0 10px 26px -16px rgba(0,0,0,${(0.62*Math.min(1,p.s)).toFixed(2)}),inset 0 .5px 0 rgba(255,255,255,${(0.18*Math.min(1,p.s)).toFixed(2)})`;
+  db.forEach(b=>{
+    /* A 档是线上现状：深色主题下气泡跟浅色一模一样，白雾 + 深字 */
+    if(k==='A'){
+      b.style.setProperty('--b-fill',fillL);
+      b.style.setProperty('--b-bd','rgba(255,255,255,.16)');
+      b.style.setProperty('--b-bd-w','.5px');
+      b.style.setProperty('--b-sh',shL);
+      b.style.setProperty('--b-bf',`blur(${p.b}px) brightness(${p.br}) saturate(0.78)`);
+      b.style.setProperty('--b-fg','#17181D');
+      b.style.setProperty('--b-ts','0 0 4px rgba(255,255,255,.52),0 0 1px rgba(255,255,255,.42)');
+      b.style.setProperty('--b-ring',ring(p.ring));
+      b.style.setProperty('--b-ring-o',String(p.ring));
+      return;
+    }
+    b.style.setProperty('--b-fill',fillD);
+    b.style.setProperty('--b-bd',`rgba(255,255,255,${(0.133*Math.min(1,p.s)).toFixed(2)})`);
+    b.style.setProperty('--b-bd-w','.5px');
+    b.style.setProperty('--b-sh',shD);
+    b.style.setProperty('--b-bf',`blur(${p.b}px) brightness(0.90) saturate(1.10)`);
+    b.style.setProperty('--b-fg','#EEF1F7');
+    b.style.setProperty('--b-ts','0 1px 2px rgba(0,0,0,.45)');
+    b.style.setProperty('--b-ring',ring(p.ring*0.8));
+    b.style.setProperty('--b-ring-o',String(p.ring*0.8));
+  });
+
+  document.getElementById('src').textContent =
+    k+' 档 · '+p.tag+'\n浅色：白纱 '+WHITE(p.s)+' / '+W52(p.s)+' / '+W100(p.s)+'，底 '+BASE(p.s)+
+    '\n深色：白纱 '+D_WHITE(p.s)+' / '+D_W52(p.s)+' / '+D_W100(p.s)+'，底 '+D_BASE(p.s)+
+    '\n共同：blur('+p.b+'px) · brightness('+p.br+') · 棱 '+(p.ring*100).toFixed(0)+'%';
+}
+document.querySelectorAll('#ps button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#ps button').forEach(x=>x.classList.toggle('on',x===b));
+    apply(b.dataset.k);
+  });
+});
+apply('B');
+</script>
+</body>
+</html>
