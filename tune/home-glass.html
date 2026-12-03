@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主页玻璃卡 · 去除黑色</title>
+<style>
+  :root{
+    --bg:#0d111a; --panel:#141a26; --line:rgba(255,255,255,.09);
+    --txt:#EDF2FB; --dim:rgba(233,240,252,.55); --acc:#8FB4FF;
+    /* 卡片变量：三档会改这些 */
+    --w1:.165; --w2:.085; --w3:.12;
+    --dk:1;               /* 压暗层系数 0~1 */
+    --sh:1;               /* 外投影系数 0~1 */
+    --cb:2.1px;           /* 模糊 */
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(120% 80% at 50% 0%,#1a2233 0%,#0a0e16 62%,#070a11 100%);
+    color:var(--txt); font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    min-height:100vh; padding:26px 16px 48px;
+  }
+  .wrap{max-width:1120px;margin:0 auto;display:flex;gap:26px;align-items:flex-start;justify-content:center}
+  .stage{flex:none}
+  .phone{
+    position:relative;width:390px;height:844px;border-radius:38px;overflow:hidden;
+    background:#111;box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08);
+  }
+  .wall{position:absolute;inset:0;background-image:url("wall.jpg");background-size:cover;background-position:center}
+  .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 26%)}
+  .status{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;font-size:12px;color:rgba(255,255,255,.92);letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .clock{position:absolute;left:22px;top:64px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.22)}
+  .clock .d{font-size:10px;letter-spacing:.24em;opacity:.72}
+  .clock .t{font-family:Georgia,"Songti SC",serif;font-size:64px;line-height:1.02;margin-top:2px;letter-spacing:-.02em}
+  .clock .hi{font-size:13px;opacity:.86;margin-top:8px;letter-spacing:.02em}
+
+  /* ───── 卡片（复刻 hd-days） ───── */
+  .card{
+    position:absolute;left:20px;right:20px;top:222px;border-radius:26px;padding:15px 17px 16px;
+    background:
+      radial-gradient(108% 74% at 10% -10%,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 30%,rgba(255,255,255,0) 60%),
+      linear-gradient(180deg,rgba(6,10,20,calc(.30 * var(--dk) * .7)) 0%,rgba(4,7,14,calc(.38 * var(--dk) * .7)) 100%),
+      linear-gradient(158deg,rgba(255,255,255,var(--w1)) 0%,rgba(255,255,255,var(--w2)) 52%,rgba(255,255,255,var(--w3)) 100%);
+    box-shadow:
+      0 20px 44px -14px rgba(0,0,0,calc(.62 * var(--sh))),
+      0 4px 12px -2px rgba(0,0,0,calc(.26 * var(--sh))),
+      inset 0 1px 0 rgba(228,241,255,.38),
+      inset 1px 0 0 rgba(255,255,255,.20),
+      inset -1px 0 0 rgba(255,255,255,.045),
+      inset 0 -1px 0 rgba(255,255,255,.07),
+      inset 0 4px 12px -4px rgba(240,248,255,.30),
+      inset 4px 0 12px -4px rgba(240,248,255,.16);
+    -webkit-backdrop-filter:blur(var(--cb)) saturate(1.25);
+    backdrop-filter:blur(var(--cb)) saturate(1.25);
+    isolation:isolate;
+  }
+  .card::before{
+    content:'';position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;padding:1.3px;
+    background:conic-gradient(from 312deg,
+      rgba(255,255,255,.82) 0deg,rgba(238,247,255,.58) 20deg,rgba(224,240,255,.19) 48deg,
+      rgba(255,255,255,0) 72deg,rgba(255,255,255,0) 212deg,
+      rgba(255,248,236,.10) 230deg,rgba(255,248,236,.38) 268deg,rgba(250,249,255,.24) 318deg,
+      rgba(255,255,255,.82) 360deg);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  }
+  .card>*{position:relative;z-index:1}
+  .tag{font-family:Georgia,"Songti SC",serif;font-size:7.5px;letter-spacing:.30em;text-transform:uppercase;
+    color:rgba(255,255,255,.62)}
+  .pair{display:flex;align-items:center;justify-content:center;gap:0;margin-top:12px;padding:0 30px}
+  .av{width:39px;height:39px;border-radius:50%;flex:none;overflow:hidden;
+    box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.18)}
+  .av .ph{display:block;width:100%;height:100%}
+  .ph-a{background:radial-gradient(60% 60% at 42% 34%,#f2f2f0 0%,#cfd0cd 46%,#8f9490 100%)}
+  .ph-b{background:radial-gradient(60% 60% at 58% 30%,#e8e6e1 0%,#b9b7b2 48%,#6d6f6c 100%)}
+  .ecg{flex:1;height:34px;margin:0 6px}
+  .num{font-family:Georgia,"Songti SC",serif;font-size:44px;line-height:1.06;text-align:center;margin-top:10px;
+    color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+  .with{text-align:center;font-size:12.5px;color:rgba(255,255,255,.92);margin-top:2px;letter-spacing:.04em}
+  .with i{font-style:normal;opacity:.6;margin:0 4px}
+  .with b{font-weight:600}
+  .since{text-align:center;font-size:10.5px;color:rgba(255,255,255,.72);margin-top:7px;letter-spacing:.02em}
+
+  .from{position:absolute;left:22px;top:470px;font-size:10px;letter-spacing:.22em;color:rgba(255,255,255,.62)}
+  .quote{position:absolute;left:22px;right:44px;top:502px;font-family:Georgia,"Songti SC",serif;
+    font-size:17px;line-height:1.5;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.18);margin:0}
+  .dock{position:absolute;left:20px;right:20px;bottom:26px;height:64px;border-radius:24px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    display:flex;align-items:center;justify-content:space-around;font-size:10px;color:rgba(255,255,255,.86)}
+
+  /* ───── 右侧面板 ───── */
+  .panel{width:400px;flex:none;background:rgba(255,255,255,.045);border:1px solid var(--line);
+    border-radius:18px;padding:18px 18px 20px}
+  h1{font-size:15px;margin:0 0 6px;letter-spacing:.02em}
+  .sub{font-size:12px;line-height:1.7;color:var(--dim);margin:0 0 14px}
+  .presets{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:16px}
+  .presets button{
+    text-align:left;padding:11px 13px;border-radius:12px;cursor:pointer;font-family:inherit;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:var(--txt);font-size:13px;
+    transition:.16s;line-height:1.35}
+  .presets button small{display:block;font-size:11px;color:var(--dim);margin-top:3px;letter-spacing:.01em}
+  .presets button.on{background:rgba(120,160,255,.16);border-color:rgba(140,175,255,.55);box-shadow:0 0 0 1px rgba(140,175,255,.25) inset}
+  .ctl{margin:14px 0 0}
+  .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--dim);margin-bottom:6px}
+  .lab var{font-style:normal;color:var(--acc);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:#7EA6FF;height:22px}
+  .row{display:flex;gap:8px;margin-top:16px}
+  .row button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:var(--txt);font-size:12px;cursor:pointer;font-family:inherit}
+  .row button:active{transform:scale(.98)}
+  pre{margin:16px 0 0;padding:12px;border-radius:12px;background:#0b0f17;border:1px solid var(--line);
+    font-size:11px;line-height:1.6;color:#B9CBE8;overflow:auto;max-height:210px;white-space:pre-wrap}
+  .note{font-size:11px;color:var(--dim);line-height:1.65;margin-top:10px}
+  @media (max-width:980px){
+    .wrap{flex-direction:column;align-items:center;gap:20px}
+    .panel{width:100%;max-width:430px}
+    .phone{transform-origin:top center;transform:scale(.92)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="wall" id="wall"></div><div class="veil"></div>
+      <div class="status"><span>13:58</span><span>5G ▮▮▮ 26</span></div>
+      <div class="clock">
+        <div class="d">THU, DEC 3</div>
+        <div class="t">13:58</div>
+        <div class="hi">午安，我的 Lumi。</div>
+      </div>
+
+      <div class="card" id="card">
+        <div class="tag">OUR DAYS</div>
+        <div class="pair">
+          <div class="av"><span class="ph ph-a"></span></div>
+          <svg class="ecg" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 17 L120 17 L128 17 L134 8 L140 26 L146 12 L152 17 L300 17"
+                  fill="none" stroke="rgba(255,255,255,.78)" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+          <div class="av"><span class="ph ph-b"></span></div>
+        </div>
+        <div class="num">24</div>
+        <div class="with"><b>Lumi</b><i>with</i><b>Tarn</b></div>
+        <div class="since">从 2026.11.10 开始，一直数到今天。</div>
+      </div>
+
+      <div class="from">FROM TARN · HOME</div>
+      <blockquote class="quote">在</blockquote>
+      <div class="dock"><span>主页</span><span>聊天</span><span>心潮</span><span>探索</span><span>记忆</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h1>主页玻璃卡 · 去掉黑色</h1>
+    <p class="sub">现在这张卡有两层“黑”：<b>卡片里压了一层 6,10,20 的暗</b>（所以内部发灰），
+      外面又是 <b>rgba(0,0,0,.62) 的 44px 大投影</b>（所以边缘一圈黑晕）。<br>
+      玻璃本身不该有颜色，透明度只靠白层和边缘的折射。</p>
+
+    <div class="presets" id="ps">
+      <button data-k="A">A · 现状<small>压暗 30%/38% + 黑投影 .62</small></button>
+      <button data-k="B" class="on">B · 无色（推荐）<small>去掉压暗，投影换成中性淡影 .22 / 36px</small></button>
+      <button data-k="C">C · 无色偏白<small>白层提到 .26/.15/.20，几乎只留亮边</small></button>
+      <button data-k="D">D · 全无色<small>连投影都不要，只有边缘 1.3px 的棱</small></button>
+    </div>
+
+    <div class="ctl">
+      <div class="lab"><span>白层强度</span><var id="vW">1.00</var></div>
+      <input type="range" id="sW" min="0" max="2" step="0.05" value="1">
+    </div>
+    <div class="ctl">
+      <div class="lab"><span>外投影</span><var id="vS">1.00</var></div>
+      <input type="range" id="sS" min="0" max="1.5" step="0.05" value="1">
+    </div>
+    <div class="ctl">
+      <div class="lab"><span>模糊</span><var id="vB">2.1 px</var></div>
+      <input type="range" id="sB" min="0" max="8" step="0.1" value="2.1">
+    </div>
+
+    <div class="row">
+      <button id="peek">按住看原壁纸</button>
+      <button id="reset">回到 B</button>
+    </div>
+    <pre id="code"></pre>
+    <p class="note">B 和 C 的区别只在白层浓度：B 更接近“薄玻璃”，C 更像“磨砂白”。D 只剩棱，边框会显得很硬。</p>
+  </div>
+</div>
+
+<script>
+const card = document.getElementById('card');
+const phone = document.getElementById('phone');
+
+const P = { k:'B', w:1, s:1, b:2.1 };
+const BASE = {
+  A:{ w1:.165, w2:.085, w3:.12, dk:1,   sh:1,   b:2.1 },
+  B:{ w1:.165, w2:.085, w3:.12, dk:0,   sh:1,   b:2.1 },
+  C:{ w1:.26,  w2:.15,  w3:.20, dk:0,   sh:1,   b:2.4 },
+  D:{ w1:.165, w2:.085, w3:.12, dk:0,   sh:0,   b:2.1 }
+};
+
+function paint(){
+  const p = BASE[P.k];
+  card.style.setProperty('--w1', (p.w1 * P.w).toFixed(3));
+  card.style.setProperty('--w2', (p.w2 * P.w).toFixed(3));
+  card.style.setProperty('--w3', (p.w3 * P.w).toFixed(3));
+  card.style.setProperty('--dk', p.dk);
+  card.style.setProperty('--sh', (p.sh * P.s).toFixed(2));
+  card.style.setProperty('--cb', P.b + 'px');
+  document.getElementById('vW').textContent = P.w.toFixed(2);
+  document.getElementById('vS').textContent = P.s.toFixed(2);
+  document.getElementById('vB').textContent = P.b.toFixed(1) + ' px';
+  code();
+}
+
+function code(){
+  const p = BASE[P.k];
+  const shadow = p.sh * P.s > 0
+    ? `\n  box-shadow:\n    0 20px 44px -14px rgba(${p.k==='A'?'0,0,0':'18,26,44'},${(p.k==='A'?.62:.22)*P.s}),\n    0 4px 12px -2px rgba(${p.k==='A'?'0,0,0':'18,26,44'},${(p.k==='A'?.26:.10)*P.s}),\n    inset 0 1px 0 rgba(228,241,255,.38),\n    inset 0 4px 12px -4px rgba(240,248,255,.30);`
+    : '\n  /* 无外投影 */';
+  document.getElementById('code').textContent =
+`#viewHome .hd-days{
+  background:
+    radial-gradient(108% 74% at 10% -10%,rgba(255,255,255,.10),rgba(255,255,255,0) 60%),
+${p.dk ? '    linear-gradient(180deg,rgba(6,10,20,.21),rgba(4,7,14,.27)),\n' : ''}    linear-gradient(158deg,rgba(255,255,255,${(p.w1*P.w).toFixed(3)}),rgba(255,255,255,${(p.w2*P.w).toFixed(3)}) 52%,rgba(255,255,255,${(p.w3*P.w).toFixed(3)}));${shadow}
+  backdrop-filter: blur(${P.b.toFixed(1)}px) saturate(1.25);
+}`;
+}
+
+document.getElementById('ps').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  P.k = b.dataset.k;
+  document.querySelectorAll('#ps button').forEach(x => x.classList.toggle('on', x === b));
+  paint();
+};
+document.getElementById('sW').oninput = e => { P.w = +e.target.value; paint(); };
+document.getElementById('sS').oninput = e => { P.s = +e.target.value; paint(); };
+document.getElementById('sB').oninput = e => { P.b = +e.target.value; paint(); };
+document.getElementById('reset').onclick = () => {
+  P.k='B'; P.w=1; P.s=1; P.b=2.1;
+  document.getElementById('sW').value=1; document.getElementById('sS').value=1; document.getElementById('sB').value=2.1;
+  document.querySelectorAll('#ps button').forEach(x=>x.classList.toggle('on', x.dataset.k==='B'));
+  paint();
+};
+const peek = document.getElementById('peek');
+['mousedown','touchstart'].forEach(ev => peek.addEventListener(ev, e => { e.preventDefault(); card.style.visibility='hidden'; }));
+['mouseup','mouseleave','touchend','touchcancel'].forEach(ev => peek.addEventListener(ev, () => { card.style.visibility=''; }));
+
+paint();
+</script>
+</body>
+</html>
