@@ -38,16 +38,16 @@
   --ease:cubic-bezier(.22,.8,.3,1);
   /* v45.89 一套玻璃：顶栏 / 输入框 / 聊天钮 / dock 共用，只有白纱和磨砂，没有色相；
      颜色全部来自背后壁纸。墨色（字与图标）跟着主题翻，浅色主题深字、深色主题浅字。 */
-  --glass-fill:linear-gradient(158deg,rgba(255,255,255,.47),rgba(255,255,255,.30) 52%,rgba(255,255,255,.36)),
-    rgba(250,251,255,.20);
+  --glass-fill:linear-gradient(158deg,rgba(255,255,255,.50),rgba(255,255,255,.32) 52%,rgba(255,255,255,.38)),
+    rgba(250,251,255,.24);
   --glass-bd:rgba(255,255,255,.46);
   --glass-shadow:0 0 0 .5px rgba(255,255,255,.34),0 8px 24px -12px rgba(24,38,74,.20),
     inset 0 .5px 0 rgba(255,255,255,.58),inset 0 -.5px 0 rgba(0,0,0,.05);
   --glass-filter:blur(20px) saturate(1.55) brightness(1.10);
   --glass-ink:#16181D;
-  --glass-ink2:rgba(22,24,29,.66);
-  --glass-ts:0 1px 1px rgba(255,255,255,.40);
-  --glass-ts2:0 1px 1px rgba(255,255,255,.34);
+  --glass-ink2:rgba(22,24,29,.72);
+  --glass-ts:0 1px 2px rgba(255,255,255,.55);
+  --glass-ts2:0 1px 2px rgba(255,255,255,.55);
   --ct-num:#2E3670;
   --ct-ring:rgba(96,106,158,.40);
   --ct-badge:rgba(255,255,255,.60);
@@ -672,7 +672,7 @@ body.has-wall .glass-input:focus-within::before{border-color:var(--glass-bd)}
    改用绝对定位的独立文字层，锁死在输入区首行原位；只要有内容就淡出，清空即原位复现。 */
 .in-ph{position:absolute;left:2px;top:0;right:2px;bottom:0;display:flex;align-items:center;
   font-size:var(--fs);line-height:1.55;letter-spacing:.012em;white-space:nowrap;pointer-events:none;
-  color:#4A5364;transition:opacity .16s ease}
+  color:#333B4B;transition:opacity .16s ease}
 [data-theme="dark"] .in-ph{color:#C4CDE4}
 .in-ph.off{opacity:0}
 .dock{width:min(calc(100% - 56px),660px);margin:0 auto;display:flex;align-items:center;
