@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>左胶囊 · 名字下面那段空怎么处理</title>
+<style>
+:root{
+  --card:#161c28; --line:rgba(255,255,255,.09); --fg:#e6ebf6; --dim:#8b93ad;
+  --acc:#7f8cf0; --acc2:#a5b0ff;
+  --glass-fill:linear-gradient(158deg,rgba(255,255,255,.210),rgba(255,255,255,.134) 52%,rgba(255,255,255,.160)),rgba(250,251,255,.101);
+  --glass-bd:rgba(255,255,255,.359);
+  --glass-hi:rgba(255,255,255,.375);
+  --glass-filter:blur(4px) saturate(1.10) brightness(1.00);
+  --glass-shadow:0 8px 22px -14px rgba(16,24,44,.42),inset 0 .5px 0 var(--glass-hi);
+  --gink:#16181D; --gink2:rgba(22,24,29,.72);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#18203a,#0a0e18 60%);
+  color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 72px;
+  display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding:12px 12px 56px}}
+
+h1{font-size:16px;margin:0 0 6px;font-weight:650}
+.sub{font-size:12.5px;color:var(--dim);margin:0 0 15px;line-height:1.75}
+.sub b{color:var(--acc2);font-weight:600}
+.sub em{color:#f0c987;font-style:normal}
+
+.stage{position:sticky;top:16px}
+.phone{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;
+  transform-origin:top left;font-family:-apple-system,"PingFang SC",sans-serif;
+  box-shadow:0 26px 64px -26px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.10)}
+.wall{position:absolute;inset:0;background:url(wall.jpg) center/cover no-repeat}
+
+.glass{position:relative;isolation:isolate;border:none;background:none;color:var(--gink)}
+.glass::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:var(--glass-fill);border:.5px solid var(--glass-bd);box-shadow:var(--glass-shadow);
+  backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter)}
+
+.top{position:absolute;left:0;right:0;top:0;height:52px;display:flex;align-items:center;
+  padding:8px 12px 0;gap:6px;z-index:3}
+.ct-left{display:flex;align-items:center;flex:none;height:43px;border-radius:999px;
+  padding:0 0 0 1px;gap:3px;min-width:96px;max-width:56%}
+.ct-back{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+  color:var(--gink);background:none;border:none;padding:0}
+.ct-back svg{width:15.96px;height:15.96px}
+.ct-pill{display:flex;flex-direction:column;align-items:flex-start;
+  height:100%;min-width:0;gap:1px}
+.ct-name{font-size:17px;font-weight:600;line-height:1.25;letter-spacing:.005em;
+  white-space:nowrap;color:var(--gink)}
+.ct-sub{font-size:10px;line-height:1.2;color:var(--gink2);white-space:nowrap;opacity:0;
+  transition:opacity .18s ease}
+
+/* A 现状：贴顶、副行折叠 */
+body[data-m="A"] .ct-pill{justify-content:flex-start;padding-top:4px}
+body[data-m="A"].typing .ct-sub{opacity:.75}
+
+/* B 名字垂直居中，副行折叠（打字时把名字顶上去） */
+body[data-m="B"] .ct-pill{justify-content:center;padding-top:0}
+body[data-m="B"].typing .ct-sub{opacity:.75}
+
+/* C 两行整体居中，副行常驻 */
+body[data-m="C"] .ct-pill{justify-content:center;padding-top:0}
+body[data-m="C"] .ct-sub{opacity:.72}
+
+
+.right{margin-left:auto;display:flex;align-items:center;gap:11.5px;flex:none}
+.cir{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.cat{width:15.2px;height:16.4px;stroke-width:1.70}
+.cat path,.cat rect,.bur path{vector-effect:non-scaling-stroke}
+.bur{width:16.4px;height:8.56px;stroke-width:1.30}
+.cr{position:absolute;left:50%;top:50%;width:26.6px;height:26.6px;transform:translate(-50%,-50%) rotate(-90deg)}
+.cr-bg{fill:none;stroke:rgba(96,106,158,.40);stroke-width:4.60}
+.cr-fg{fill:none;stroke:#2E3670;stroke-width:4.60;stroke-linecap:round;stroke-dasharray:107;stroke-dashoffset:40}
+.num{font-size:11px;font-weight:600;color:#2E3670;font-variant-numeric:tabular-nums}
+
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 12px 24px;z-index:4}
+.crow{display:flex;align-items:center;gap:8px}
+.toggle{width:46px;height:46px;border-radius:17px;flex:none;display:flex;align-items:center;justify-content:center;color:#333A4D}
+.gi{flex:1;min-width:0;height:50px;border-radius:25px;display:flex;align-items:center;gap:6px;padding:0 12px 0 10px}
+.gi .ph{flex:1;font-size:14px;color:#333B4B;white-space:nowrap;overflow:hidden}
+.gi .ic{width:19px;height:19px;flex:none;display:flex;align-items:center;justify-content:center;color:#333A4D}
+.m{position:absolute;left:14px;right:14px;top:80px;font-size:13px;line-height:1.5;
+  padding:9px 12px;border-radius:15px;background:rgba(255,255,255,.86);color:#242A36;
+  border-bottom-left-radius:5px;z-index:1;max-width:78%}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 24px 60px -40px rgba(0,0,0,.9)}
+.sec{padding:16px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:none}
+.sec h2{font-size:11px;margin:0 0 12px;color:var(--acc2);letter-spacing:.07em;
+  text-transform:uppercase;font-weight:650}
+
+.cmp{background:#0f141b;padding:14px 16px;border-bottom:1px solid var(--line)}
+.rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cell{text-align:center}
+.cell .mini{height:66px;border-radius:8px;background:#e6ddd4;display:flex;align-items:center;
+  justify-content:center;overflow:hidden;position:relative}
+.cell .mini .wrapc{transform:scale(1.28);transform-origin:center}
+.cell .cap{font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.35}
+.cell.on .mini{box-shadow:inset 0 0 0 2px rgba(127,140,240,.85)}
+.cell.on .cap{color:#fff}
+
+.ctl{margin-bottom:14px}
+.ctl:last-child{margin-bottom:0}
+.ctl .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:6px;color:#c3cbe0}
+input[type=text]{width:100%;padding:9px 11px;border-radius:9px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);color:#e6ebf6;font:inherit;font-size:13px;outline:none}
+input[type=text]:focus{border-color:rgba(127,140,240,.6)}
+
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.presets.two{grid-template-columns:1fr 1fr}
+.presets button{font:inherit;font-size:12px;padding:9px 4px;border-radius:9px;cursor:pointer;
+  background:rgba(255,255,255,.06);color:#c9d1e6;border:1px solid rgba(255,255,255,.10);line-height:1.35}
+.presets button small{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.presets button.on{background:rgba(127,140,240,.20);border-color:rgba(127,140,240,.65);color:#fff}
+
+.facts{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:12.5px}
+.facts span{color:var(--dim)}
+.facts b{font-weight:600;font-variant-numeric:tabular-nums;color:#dfe6f6;text-align:right}
+pre{margin:0;padding:14px 16px;background:#0f141b;font:11.5px/1.85 ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:#cfd8ea;overflow-x:auto;white-space:pre}
+.copy{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid rgba(127,140,240,.5);
+  background:rgba(127,140,240,.16);color:#dfe4ff;font:inherit;font-size:13px;cursor:pointer}
+.note{padding:13px 16px;font-size:12px;line-height:1.8;color:var(--dim);background:#12171e;
+  border-top:1px solid var(--line)}
+.note b{color:#c9d1e6;font-weight:600}
+.note em{color:var(--acc2);font-style:normal}
+</style>
+</head>
+<body data-m="B">
+<div class="wrap">
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="wall"></div>
+      <div class="top">
+        <div class="ct-left glass">
+          <button class="ct-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5 L7.5 12 L15.5 19.5"/></svg>
+          </button>
+          <div class="ct-pill">
+            <div class="ct-name">Hi</div>
+            <div class="ct-sub">正在输入中</div>
+          </div>
+        </div>
+        <div class="right">
+          <div class="cir glass">
+            <svg class="cat" viewBox="0 0 38 41" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M6.4 13 L6.0 2.2 L14.4 8.2 Q19 11.0 23.6 8.2 L32.0 2.2 L31.6 13 A19 16 0 1 1 6.4 13 Z"/>
+              <rect x="12" y="19.2" width="14" height="14.8" rx="4.6"/><path d="M12 26.6 H26"/>
+            </svg>
+          </div>
+          <div class="cir glass">
+            <svg class="cr" viewBox="0 0 40 40"><circle class="cr-bg" cx="20" cy="20" r="17"/><circle class="cr-fg" cx="20" cy="20" r="17"/></svg>
+            <span class="num">0</span>
+          </div>
+          <div class="cir glass">
+            <svg class="bur" viewBox="0 0 42 22" fill="none" stroke="currentColor" stroke-linecap="butt">
+              <path d="M0 1.7 H42"/><path d="M0 11 H42"/><path d="M0 20.3 H42"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="m">今天雪下得好大，你那边也一样吗</div>
+
+      <div class="bottom">
+        <div class="crow">
+          <div class="toggle glass">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div class="gi glass">
+            <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span class="ph">Awaiting thee……</span>
+            <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M2.9 20.6 22 12 2.9 3.4v6.6L16 12 2.9 14z"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="sec">
+      <h1>左胶囊 · 名字下面那段空</h1>
+      <p class="sub">43 高的胶囊里只有一行 17px 名字（行高 21.25），<b>底下必然剩 17px</b>。现在名字贴顶、留白全在下面，重心就往上跑了。<br>
+      三条路：<em>居中</em>（不动结构）、<em>居中 + 常驻一行小字</em>（把空填满）、或者靠<b>降高度 / 降字号</b>把留白压小。</p>
+
+      <div class="ctl">
+        <div class="lab"><span>方案</span><var id="vm">B 居中</var></div>
+        <div class="presets" id="ps" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <button data-m="A">A 现状<small>贴顶</small></button>
+          <button data-m="B" class="on">B 居中<small>不动结构</small></button>
+          <button data-m="C">C 居中+常驻<small>填满</small></button>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <div class="lab"><span>副行文案</span><var id="vs">正在输入中</var></div>
+        <input type="text" id="subTxt" value="正在输入中" maxlength="12">
+      </div>
+
+      <div class="presets two">
+        <button id="typing">模拟「正在输入中」</button>
+        <button id="idle" class="on">静止（对方没打字）</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>三个方案放一起</h2>
+      <div class="rows" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="cell" data-c="A"><div class="mini"><div class="wrapc" data-mirror>A</div></div><div class="cap">A 贴顶<br>下空 17</div></div>
+        <div class="cell on" data-c="B"><div class="mini"><div class="wrapc" data-mirror>B</div></div><div class="cap">B 居中<br>上下各 11</div></div>
+        <div class="cell" data-c="C"><div class="mini"><div class="wrapc" data-mirror>C</div></div><div class="cap">C 居中+常驻<br>两行各 5</div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>间距实测</h2>
+      <div class="facts">
+        <span>胶囊高</span><b>43 px</b>
+        <span>名字行盒</span><b>21.25 px</b>
+        <span>名字上方留白</span><b id="f1">10.9 px</b>
+        <span>名字下方留白</span><b id="f2">10.9 px</b>
+        <span>副行可见时占高</span><b id="f3">0 px</b>
+      </div>
+    </div>
+
+    <pre id="code"></pre>
+    <div class="sec" style="padding:12px 16px">
+      <button class="copy" id="cp">复制这段 CSS</button>
+    </div>
+    <div class="note">
+      <b>我的建议：B，先别加字。</b>「在线」这类文案得有后端状态才诚实，没有就是假信息；<br>
+      居中之后上下各 11px，重心回到中间，空的那块就不显了。<em>如果你确实想让那一行有内容</em>，选 C，
+      把副行换成「最近一条 3 分钟前」这种有真值的东西，比硬写「在线」稳。
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const NAME_LH = 17 * 1.25;
+
+function paint(){
+  const m = document.body.dataset.m;
+  $('#vm').textContent = {A:'A 现状',B:'B 居中',C:'C 居中+常驻'}[m];
+  document.querySelectorAll('#ps button').forEach(b=>b.classList.toggle('on', b.dataset.m===m));
+  document.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on', c.dataset.c===m));
+
+  const typing = document.body.classList.contains('typing');
+  const subVisible = (m==='C') || typing;
+  $('#f1').textContent = (m==='A' ? 4 : (43-NAME_LH)/2).toFixed(1) + ' px';
+  $('#f2').textContent = (m==='A' ? (43-4-NAME_LH) : (43-NAME_LH)/2).toFixed(1) + ' px';
+  $('#f3').textContent = subVisible ? '12 px' : '0 px';
+
+  const css = {
+    A:`.ct-left{height:43px;min-width:96px;padding:0 0 0 1px;gap:3px}
+#ctPill{justify-content:flex-start;padding-top:4px;height:100%}
+.ct-sub{max-height:0;opacity:0}
+#chatTop.ct-typing .ct-sub{max-height:12px;opacity:.75}`,
+    B:`.ct-left{height:43px;min-width:96px;padding:0 0 0 1px;gap:3px}
+#ctPill{justify-content:center;padding-top:0;height:100%}
+.ct-sub{max-height:0;opacity:0}
+#chatTop.ct-typing .ct-sub{max-height:12px;opacity:.75}`,
+    C:`.ct-left{height:43px;min-width:96px;padding:0 0 0 1px;gap:3px}
+#ctPill{justify-content:center;padding-top:0;height:100%;gap:1px}
+.ct-sub{opacity:.72}          /* 常驻，不再靠 ct-typing 才出现 */`,
+  }[m];
+  $('#code').textContent = css;
+}
+
+document.body.dataset.m = 'B';
+$('#ps').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  document.body.dataset.m = b.dataset.m;
+  refreshMirrors();
+  paint();
+};
+
+function mirrorHTML(m){
+  const txt = $('#subTxt').value || '　';
+  const show = (m==='C') || document.body.classList.contains('typing');
+  const subCss = 'font-size:10px;line-height:1.2;color:rgba(22,24,29,.72);white-space:nowrap;'
+    + 'opacity:' + (show ? (m==='C' ? '.72' : '.75') : '0') + ';transition:opacity .18s;'
+
+  const pillCss = (m==='A')
+    ? 'justify-content:flex-start;padding-top:4px;'
+    : 'justify-content:center;padding-top:0;';
+  const nameCss = 'font-size:17px;font-weight:600;line-height:1.25;color:#16181D;';
+  return '<div class="ct-left glass" style="height:43px;min-width:96px;padding:0 0 0 1px;gap:3px;'
+    + 'display:flex;align-items:center;border-radius:999px">'
+    + '<div style="width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;color:#16181D">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+    + 'stroke-linejoin="round" style="width:15.96px;height:15.96px"><path d="M15.5 4.5 L7.5 12 L15.5 19.5"/></svg></div>'
+    + '<div style="display:flex;flex-direction:column;align-items:flex-start;height:100%;gap:1px;' + pillCss + '">'
+    + '<div style="' + nameCss + '">Hi</div>'
+    + '<div style="' + subCss + '">' + txt + '</div>'
+    + '</div></div>';
+}
+
+$('#typing').onclick = () => {  $('#typing').classList.add('on'); $('#idle').classList.remove('on'); refreshMirrors(); };
+$('#idle').onclick = () => { document.body.classList.remove('typing'); $('#idle').classList.add('on'); $('#typing').classList.remove('on'); refreshMirrors(); };
+$('#subTxt').oninput = e => { $('#vs').textContent = e.target.value || '（空）'; document.querySelector('#phone .ct-sub').textContent = e.target.value; refreshMirrors(); };
+
+function refreshMirrors(){
+  document.querySelectorAll('.cell').forEach(c=>{
+    c.querySelector('.wrapc').innerHTML = mirrorHTML(c.dataset.c);
+  });
+}
+
+$('#cp').onclick = async () => {
+  try{ await navigator.clipboard.writeText($('#code').textContent); $('#cp').textContent='已复制'; }
+  catch(e){ $('#cp').textContent='长按代码手动复制'; }
+  setTimeout(()=>$('#cp').textContent='复制这段 CSS',1600);
+};
+
+function fit(){
+  const ph=$('#phone'), st=document.querySelector('.stage');
+  if(window.innerWidth>900){ ph.style.transform=''; st.style.height=''; return; }
+  const w=Math.min(window.innerWidth-24,390), s=w/390;
+  ph.style.transform=`scale(${s})`; st.style.height=(844*s)+'px';
+}
+window.addEventListener('resize', fit);
+
+document.querySelector('#phone .ct-sub').textContent = '正在输入中';
+fit();
+refreshMirrors();
+paint();
+</script>
+</body>
+</html>
