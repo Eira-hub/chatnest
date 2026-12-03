@@ -3,16 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>主页玻璃卡 · 去除黑色</title>
+<title>主页玻璃卡 · 白层归零后为什么还亮</title>
 <style>
   :root{
     --bg:#0d111a; --panel:#141a26; --line:rgba(255,255,255,.09);
     --txt:#EDF2FB; --dim:rgba(233,240,252,.55); --acc:#8FB4FF;
-    /* 卡片变量：三档会改这些 */
-    --w1:.165; --w2:.085; --w3:.12;
-    --dk:1;               /* 压暗层系数 0~1 */
-    --sh:1;               /* 外投影系数 0~1 */
-    --cb:2.1px;           /* 模糊 */
   }
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -36,24 +31,37 @@
   .clock .t{font-family:Georgia,"Songti SC",serif;font-size:64px;line-height:1.02;margin-top:2px;letter-spacing:-.02em}
   .clock .hi{font-size:13px;opacity:.86;margin-top:8px;letter-spacing:.02em}
 
-  /* ───── 卡片（复刻 hd-days） ───── */
+  /* ───── 卡片：四个亮源各自独立 ───── */
   .card{
+    --wq:1;      /* 白层倍率（滑块）*/
+    --wb1:.165; --wb2:.085; --wb3:.12;
+    --dk:0;      /* 卡内压暗 */
+    --sh:1;      /* 外投影 */
+    --ro:1;      /* ① 棱环 */
+    --ig:1;      /* ② inset 高光 / 内渗光 */
+    --dl:0;      /* ③ 内暗线 */
+    --sat:1.25;  /* ④ 饱和 */
+    --cb:2.1px;
     position:absolute;left:20px;right:20px;top:222px;border-radius:26px;padding:15px 17px 16px;
     background:
-      radial-gradient(108% 74% at 10% -10%,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 30%,rgba(255,255,255,0) 60%),
+      radial-gradient(108% 74% at 10% -10%,rgba(255,255,255,calc(.10 * var(--wq))) 0%,
+        rgba(255,255,255,calc(.03 * var(--wq))) 30%,rgba(255,255,255,0) 60%),
       linear-gradient(180deg,rgba(6,10,20,calc(.30 * var(--dk) * .7)) 0%,rgba(4,7,14,calc(.38 * var(--dk) * .7)) 100%),
-      linear-gradient(158deg,rgba(255,255,255,var(--w1)) 0%,rgba(255,255,255,var(--w2)) 52%,rgba(255,255,255,var(--w3)) 100%);
+      linear-gradient(158deg,rgba(255,255,255,calc(var(--wb1) * var(--wq))) 0%,
+        rgba(255,255,255,calc(var(--wb2) * var(--wq))) 52%,
+        rgba(255,255,255,calc(var(--wb3) * var(--wq))) 100%);
     box-shadow:
-      0 20px 44px -14px rgba(0,0,0,calc(.62 * var(--sh))),
-      0 4px 12px -2px rgba(0,0,0,calc(.26 * var(--sh))),
-      inset 0 1px 0 rgba(228,241,255,.38),
-      inset 1px 0 0 rgba(255,255,255,.20),
-      inset -1px 0 0 rgba(255,255,255,.045),
-      inset 0 -1px 0 rgba(255,255,255,.07),
-      inset 0 4px 12px -4px rgba(240,248,255,.30),
-      inset 4px 0 12px -4px rgba(240,248,255,.16);
-    -webkit-backdrop-filter:blur(var(--cb)) saturate(1.25);
-    backdrop-filter:blur(var(--cb)) saturate(1.25);
+      0 20px 44px -14px rgba(18,26,44,calc(.28 * var(--sh))),
+      0 4px 12px -2px rgba(18,26,44,calc(.12 * var(--sh))),
+      inset 0 1px 0 rgba(228,241,255,calc(.38 * var(--ig))),
+      inset 1px 0 0 rgba(255,255,255,calc(.20 * var(--ig))),
+      inset -1px 0 0 rgba(255,255,255,calc(.045 * var(--ig))),
+      inset 0 -1px 0 rgba(255,255,255,calc(.07 * var(--ig))),
+      inset 0 4px 12px -4px rgba(240,248,255,calc(.30 * var(--ig))),
+      inset 4px 0 12px -4px rgba(240,248,255,calc(.16 * var(--ig))),
+      inset 0 0 0 1px rgba(8,14,28,calc(.12 * var(--dl)));
+    -webkit-backdrop-filter:blur(var(--cb)) saturate(var(--sat));
+    backdrop-filter:blur(var(--cb)) saturate(var(--sat));
     isolation:isolate;
   }
   .card::before{
@@ -65,13 +73,15 @@
       rgba(255,255,255,.82) 360deg);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
     -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+    opacity:var(--ro);
   }
   .card>*{position:relative;z-index:1}
   .tag{font-family:Georgia,"Songti SC",serif;font-size:7.5px;letter-spacing:.30em;text-transform:uppercase;
     color:rgba(255,255,255,.62)}
   .pair{display:flex;align-items:center;justify-content:center;gap:0;margin-top:12px;padding:0 30px}
   .av{width:39px;height:39px;border-radius:50%;flex:none;overflow:hidden;
-    box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.18)}
+    background:rgba(255,255,255,.13);
+    box-shadow:0 0 0 1px rgba(255,255,255,.30),0 3px 9px rgba(0,0,0,.18)}
   .av .ph{display:block;width:100%;height:100%}
   .ph-a{background:radial-gradient(60% 60% at 42% 34%,#f2f2f0 0%,#cfd0cd 46%,#8f9490 100%)}
   .ph-b{background:radial-gradient(60% 60% at 58% 30%,#e8e6e1 0%,#b9b7b2 48%,#6d6f6c 100%)}
@@ -91,29 +101,35 @@
     -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     display:flex;align-items:center;justify-content:space-around;font-size:10px;color:rgba(255,255,255,.86)}
 
-  /* ───── 右侧面板 ───── */
-  .panel{width:400px;flex:none;background:rgba(255,255,255,.045);border:1px solid var(--line);
+  /* ───── 面板 ───── */
+  .panel{width:430px;flex:none;background:rgba(255,255,255,.045);border:1px solid var(--line);
     border-radius:18px;padding:18px 18px 20px}
-  h1{font-size:15px;margin:0 0 6px;letter-spacing:.02em}
-  .sub{font-size:12px;line-height:1.7;color:var(--dim);margin:0 0 14px}
-  .presets{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:16px}
+  h1{font-size:15px;margin:0 0 8px;letter-spacing:.02em}
+  .sub{font-size:12px;line-height:1.75;color:var(--dim);margin:0 0 12px}
+  .sub b{color:#ffd9a8;font-weight:600}
+  .src{font-size:11px;line-height:1.8;color:var(--dim);background:rgba(255,255,255,.04);
+    border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:0 0 14px;
+    font-variant-numeric:tabular-nums}
+  .src i{font-style:normal;color:var(--acc)}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
   .presets button{
-    text-align:left;padding:11px 13px;border-radius:12px;cursor:pointer;font-family:inherit;
-    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:var(--txt);font-size:13px;
+    text-align:left;padding:10px 12px;border-radius:12px;cursor:pointer;font-family:inherit;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:var(--txt);font-size:12.5px;
     transition:.16s;line-height:1.35}
-  .presets button small{display:block;font-size:11px;color:var(--dim);margin-top:3px;letter-spacing:.01em}
+  .presets button small{display:block;font-size:10.5px;color:var(--dim);margin-top:3px;letter-spacing:.01em}
   .presets button.on{background:rgba(120,160,255,.16);border-color:rgba(140,175,255,.55);box-shadow:0 0 0 1px rgba(140,175,255,.25) inset}
-  .ctl{margin:14px 0 0}
-  .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--dim);margin-bottom:6px}
+  .presets button.wide{grid-column:1/-1}
+  .ctl{margin:12px 0 0}
+  .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--dim);margin-bottom:4px}
   .lab var{font-style:normal;color:var(--acc);font-variant-numeric:tabular-nums}
-  input[type=range]{width:100%;accent-color:#7EA6FF;height:22px}
-  .row{display:flex;gap:8px;margin-top:16px}
+  input[type=range]{width:100%;accent-color:#7EA6FF;height:22px;margin:0}
+  .row{display:flex;gap:8px;margin-top:14px}
   .row button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);
     color:var(--txt);font-size:12px;cursor:pointer;font-family:inherit}
   .row button:active{transform:scale(.98)}
-  pre{margin:16px 0 0;padding:12px;border-radius:12px;background:#0b0f17;border:1px solid var(--line);
-    font-size:11px;line-height:1.6;color:#B9CBE8;overflow:auto;max-height:210px;white-space:pre-wrap}
-  .note{font-size:11px;color:var(--dim);line-height:1.65;margin-top:10px}
+  pre{margin:14px 0 0;padding:12px;border-radius:12px;background:#0b0f17;border:1px solid var(--line);
+    font-size:10.5px;line-height:1.65;color:#B9CBE8;overflow:auto;max-height:230px;white-space:pre-wrap}
+  .note{font-size:11px;color:var(--dim);line-height:1.7;margin-top:10px}
   @media (max-width:980px){
     .wrap{flex-direction:column;align-items:center;gap:20px}
     .panel{width:100%;max-width:430px}
@@ -125,7 +141,7 @@
 <div class="wrap">
   <div class="stage">
     <div class="phone" id="phone">
-      <div class="wall" id="wall"></div><div class="veil"></div>
+      <div class="wall"></div><div class="veil"></div>
       <div class="status"><span>13:58</span><span>5G ▮▮▮ 26</span></div>
       <div class="clock">
         <div class="d">THU, DEC 3</div>
@@ -155,99 +171,142 @@
   </div>
 
   <div class="panel">
-    <h1>主页玻璃卡 · 去掉黑色</h1>
-    <p class="sub">现在这张卡有两层“黑”：<b>卡片里压了一层 6,10,20 的暗</b>（所以内部发灰），
-      外面又是 <b>rgba(0,0,0,.62) 的 44px 大投影</b>（所以边缘一圈黑晕）。<br>
-      玻璃本身不该有颜色，透明度只靠白层和边缘的折射。</p>
+    <h1>白层拉到 0，还剩什么在亮</h1>
+    <p class="sub">「白层」只是卡内那层白纱。你现在看到的亮来自另外三个源，它们原本都不跟白层走 ——
+      所以拖到 0 也不会灭。现在拆成独立开关。</p>
+    <div class="src" id="src"></div>
 
     <div class="presets" id="ps">
-      <button data-k="A">A · 现状<small>压暗 30%/38% + 黑投影 .62</small></button>
-      <button data-k="B" class="on">B · 无色（推荐）<small>去掉压暗，投影换成中性淡影 .22 / 36px</small></button>
-      <button data-k="C">C · 无色偏白<small>白层提到 .26/.15/.20，几乎只留亮边</small></button>
-      <button data-k="D">D · 全无色<small>连投影都不要，只有边缘 1.3px 的棱</small></button>
+      <button data-k="E" class="wide">E · 全部熄灭<small>白纱 / 棱环 / inset 高光 / 饱和 全归零 —— 只剩模糊，用来验证到底谁在亮</small></button>
+      <button data-k="F">F · 微光（推荐）<small>白纱 0，棱环 .28，高光 .34</small></button>
+      <button data-k="G">G · 只留暗边<small>白光全关，换 1px 内暗线立边</small></button>
+      <button data-k="A">A · 原现状<small>棱 1 / 高光 1 / sat 1.25</small></button>
+      <button data-k="B">B · 去黑<small>只去压暗，白光不动</small></button>
     </div>
 
     <div class="ctl">
-      <div class="lab"><span>白层强度</span><var id="vW">1.00</var></div>
+      <div class="lab"><span>白层（卡内白纱）</span><var id="vW">1.00</var></div>
       <input type="range" id="sW" min="0" max="2" step="0.05" value="1">
+    </div>
+    <div class="ctl">
+      <div class="lab"><span>边缘光（棱环 + inset 高光）</span><var id="vR">1.00</var></div>
+      <input type="range" id="sR" min="0" max="1.2" step="0.02" value="1">
+    </div>
+    <div class="ctl">
+      <div class="lab"><span>内暗线（亮底上立边）</span><var id="vD">0.00</var></div>
+      <input type="range" id="sD" min="0" max="1" step="0.02" value="0">
     </div>
     <div class="ctl">
       <div class="lab"><span>外投影</span><var id="vS">1.00</var></div>
       <input type="range" id="sS" min="0" max="1.5" step="0.05" value="1">
     </div>
     <div class="ctl">
-      <div class="lab"><span>模糊</span><var id="vB">2.1 px</var></div>
+      <div class="lab"><span>模糊 / 饱和</span><var id="vB">2.1 px · 1.25</var></div>
       <input type="range" id="sB" min="0" max="8" step="0.1" value="2.1">
     </div>
 
     <div class="row">
       <button id="peek">按住看原壁纸</button>
-      <button id="reset">回到 B</button>
+      <button id="reset">回到 F</button>
     </div>
     <pre id="code"></pre>
-    <p class="note">B 和 C 的区别只在白层浓度：B 更接近“薄玻璃”，C 更像“磨砂白”。D 只剩棱，边框会显得很硬。</p>
+    <p class="note">两个圆球是头像位，不属于卡片材质；真机上设了头像就是照片。</p>
   </div>
 </div>
 
 <script>
 const card = document.getElementById('card');
-const phone = document.getElementById('phone');
+const P = { k:'F', w:1, r:1, d:0, s:1, b:2.1 };
 
-const P = { k:'B', w:1, s:1, b:2.1 };
 const BASE = {
-  A:{ w1:.165, w2:.085, w3:.12, dk:1,   sh:1,   b:2.1 },
-  B:{ w1:.165, w2:.085, w3:.12, dk:0,   sh:1,   b:2.1 },
-  C:{ w1:.26,  w2:.15,  w3:.20, dk:0,   sh:1,   b:2.4 },
-  D:{ w1:.165, w2:.085, w3:.12, dk:0,   sh:0,   b:2.1 }
+  A:{ w1:.165,w2:.085,w3:.12, wq:1, dk:1, sh:1,   ro:1,   ig:1,   dl:0, sat:1.25, b:2.1 },
+  B:{ w1:.165,w2:.085,w3:.12, wq:1, dk:0, sh:1,   ro:1,   ig:1,   dl:0, sat:1.25, b:2.1 },
+  E:{ w1:.165,w2:.085,w3:.12, wq:0, dk:0, sh:0,   ro:0,   ig:0,   dl:0, sat:1.00, b:2.1 },
+  F:{ w1:.165,w2:.085,w3:.12, wq:0, dk:0, sh:.55, ro:.28, ig:.34, dl:0, sat:1.04, b:2.1 },
+  G:{ w1:.165,w2:.085,w3:.12, wq:0, dk:0, sh:.55, ro:0,   ig:0,   dl:1, sat:1.00, b:2.1 }
 };
 
 function paint(){
   const p = BASE[P.k];
-  card.style.setProperty('--w1', (p.w1 * P.w).toFixed(3));
-  card.style.setProperty('--w2', (p.w2 * P.w).toFixed(3));
-  card.style.setProperty('--w3', (p.w3 * P.w).toFixed(3));
+  card.style.setProperty('--wq', P.w.toFixed(2));
+  card.style.setProperty('--wb1', p.w1);
+  card.style.setProperty('--wb2', p.w2);
+  card.style.setProperty('--wb3', p.w3);
   card.style.setProperty('--dk', p.dk);
   card.style.setProperty('--sh', (p.sh * P.s).toFixed(2));
+  card.style.setProperty('--ro', (p.ro * P.r).toFixed(2));
+  card.style.setProperty('--ig', (p.ig * P.r).toFixed(2));
+  card.style.setProperty('--dl', (p.dl * P.d).toFixed(2));
+  card.style.setProperty('--sat', p.sat);
   card.style.setProperty('--cb', P.b + 'px');
+
   document.getElementById('vW').textContent = P.w.toFixed(2);
+  document.getElementById('vR').textContent = P.r.toFixed(2);
+  document.getElementById('vD').textContent = P.d.toFixed(2);
   document.getElementById('vS').textContent = P.s.toFixed(2);
-  document.getElementById('vB').textContent = P.b.toFixed(1) + ' px';
-  code();
+  document.getElementById('vB').textContent = P.b.toFixed(1) + ' px · ' + p.sat.toFixed(2);
+
+  const wq = P.w, ro = p.ro * P.r, ig = p.ig * P.r;
+  document.getElementById('src').innerHTML =
+    '现在实际数值 · ' +
+    '白纱 <i>' + (p.w1 * wq).toFixed(3) + '</i> ｜ ' +
+    '棱环 <i>' + (ro * .82).toFixed(2) + '</i> ｜ ' +
+    'inset 高光 <i>' + (ig * .38).toFixed(2) + '</i> ｜ ' +
+    'saturate <i>' + p.sat.toFixed(2) + '</i>';
+
+  code(p, ro, ig);
 }
 
-function code(){
-  const p = BASE[P.k];
-  const shadow = p.sh * P.s > 0
-    ? `\n  box-shadow:\n    0 20px 44px -14px rgba(${p.k==='A'?'0,0,0':'18,26,44'},${(p.k==='A'?.62:.22)*P.s}),\n    0 4px 12px -2px rgba(${p.k==='A'?'0,0,0':'18,26,44'},${(p.k==='A'?.26:.10)*P.s}),\n    inset 0 1px 0 rgba(228,241,255,.38),\n    inset 0 4px 12px -4px rgba(240,248,255,.30);`
-    : '\n  /* 无外投影 */';
+function code(p, ro, ig){
+  const box = [
+    `0 20px 44px -14px rgba(18,26,44,${(.28 * p.sh * P.s).toFixed(2)})`,
+    `0 4px 12px -2px rgba(18,26,44,${(.12 * p.sh * P.s).toFixed(2)})`,
+    `inset 0 1px 0 rgba(228,241,255,${(.38 * ig).toFixed(2)})`,
+    `inset 0 4px 12px -4px rgba(240,248,255,${(.30 * ig).toFixed(2)})`,
+    `inset 4px 0 12px -4px rgba(240,248,255,${(.16 * ig).toFixed(2)})`
+  ];
+  if(p.dl * P.d > 0) box.push(`inset 0 0 0 1px rgba(8,14,28,${(.12 * p.dl * P.d).toFixed(2)})`);
   document.getElementById('code').textContent =
 `#viewHome .hd-days{
   background:
-    radial-gradient(108% 74% at 10% -10%,rgba(255,255,255,.10),rgba(255,255,255,0) 60%),
-${p.dk ? '    linear-gradient(180deg,rgba(6,10,20,.21),rgba(4,7,14,.27)),\n' : ''}    linear-gradient(158deg,rgba(255,255,255,${(p.w1*P.w).toFixed(3)}),rgba(255,255,255,${(p.w2*P.w).toFixed(3)}) 52%,rgba(255,255,255,${(p.w3*P.w).toFixed(3)}));${shadow}
-  backdrop-filter: blur(${P.b.toFixed(1)}px) saturate(1.25);
-}`;
+    radial-gradient(108% 74% at 10% -10%,rgba(255,255,255,${(.10 * P.w * p.w1 / .165).toFixed(3)}) 0%,rgba(255,255,255,0) 60%),
+${p.dk ? '    linear-gradient(180deg,rgba(6,10,20,.21),rgba(4,7,14,.27)),\n' : ''}    linear-gradient(158deg,rgba(255,255,255,${(p.w1 * P.w).toFixed(3)}) 0%,rgba(255,255,255,${(p.w2 * P.w).toFixed(3)}) 52%,rgba(255,255,255,${(p.w3 * P.w).toFixed(3)}) 100%);
+  box-shadow:
+    ${box.join(',\n    ')};
+  backdrop-filter:blur(${P.b.toFixed(1)}px) saturate(${p.sat.toFixed(2)});
+}
+#viewHome .hd-days::before{opacity:${(p.ro * P.r).toFixed(2)}}`;
 }
 
 document.getElementById('ps').onclick = e => {
   const b = e.target.closest('button'); if(!b) return;
   P.k = b.dataset.k;
+  const p = BASE[P.k];
+  P.w = p.wq; P.r = 1; P.d = 1;
+  document.getElementById('sW').value = P.w;
+  document.getElementById('sR').value = 1;
+  document.getElementById('sD').value = 1;
   document.querySelectorAll('#ps button').forEach(x => x.classList.toggle('on', x === b));
   paint();
 };
 document.getElementById('sW').oninput = e => { P.w = +e.target.value; paint(); };
+document.getElementById('sR').oninput = e => { P.r = +e.target.value; paint(); };
+document.getElementById('sD').oninput = e => { P.d = +e.target.value; paint(); };
 document.getElementById('sS').oninput = e => { P.s = +e.target.value; paint(); };
 document.getElementById('sB').oninput = e => { P.b = +e.target.value; paint(); };
 document.getElementById('reset').onclick = () => {
-  P.k='B'; P.w=1; P.s=1; P.b=2.1;
-  document.getElementById('sW').value=1; document.getElementById('sS').value=1; document.getElementById('sB').value=2.1;
-  document.querySelectorAll('#ps button').forEach(x=>x.classList.toggle('on', x.dataset.k==='B'));
+  P.k='F'; P.w=0; P.r=1; P.d=0; P.s=1; P.b=2.1;
+  document.getElementById('sW').value=0; document.getElementById('sR').value=1;
+  document.getElementById('sD').value=0; document.getElementById('sS').value=1;
+  document.getElementById('sB').value=2.1;
+  document.querySelectorAll('#ps button').forEach(x=>x.classList.toggle('on', x.dataset.k==='F'));
   paint();
 };
 const peek = document.getElementById('peek');
 ['mousedown','touchstart'].forEach(ev => peek.addEventListener(ev, e => { e.preventDefault(); card.style.visibility='hidden'; }));
 ['mouseup','mouseleave','touchend','touchcancel'].forEach(ev => peek.addEventListener(ev, () => { card.style.visibility=''; }));
 
+document.querySelector('#ps button[data-k="F"]').classList.add('on');
 paint();
 </script>
 </body>
