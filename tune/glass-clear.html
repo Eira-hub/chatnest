@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>玻璃通透度 · 真壁纸对照</title>
+<style>
+:root{
+  --bg:#0b1020; --card:#161c28; --line:rgba(255,255,255,.09); --fg:#e6ebf6;
+  --dim:#8b93ad; --acc:#7f8cf0; --acc2:#a5b0ff; --ok:#6ee7a8; --warn:#f5b95c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#18203a,#0a0e18 60%);
+  color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  -webkit-text-size-adjust:100%;min-height:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 72px;
+  display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding:12px 12px 56px}}
+
+h1{font-size:16px;margin:0 0 6px;font-weight:650;letter-spacing:.01em}
+.sub{font-size:12.5px;color:var(--dim);margin:0 0 15px;line-height:1.75}
+.sub b{color:var(--acc2);font-weight:600}
+.sub em{color:#f0c987;font-style:normal}
+
+/* ── 手机 ── */
+.stage{position:sticky;top:16px}
+.phone{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;
+  transform-origin:top left;font-family:-apple-system,"PingFang SC",sans-serif;
+  box-shadow:0 26px 64px -26px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.10)}
+.wall{position:absolute;inset:0;background:url(wall.jpg) center/cover no-repeat;
+  transform:scale(1.02)}
+
+/* 玻璃：统一 token，::before 独立成层，避免与文字共层 */
+.gl{position:relative;isolation:isolate;border:none;background:none;color:var(--gink)}
+.gl::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:var(--gfill);
+  border:var(--gbw) solid var(--gbd);
+  box-shadow:var(--gshadow),inset 0 .5px 0 var(--ghi);
+  backdrop-filter:blur(var(--gblur)) saturate(var(--gsat)) brightness(var(--gbr));
+  -webkit-backdrop-filter:blur(var(--gblur)) saturate(var(--gsat)) brightness(var(--gbr));
+  transition:background .18s,backdrop-filter .18s}
+body.bare .gl::before{opacity:0}
+
+/* 顶栏 */
+.top{position:absolute;left:0;right:0;top:0;height:52px;display:flex;align-items:center;
+  padding:0 12px;gap:6px;z-index:3}
+.pill{display:flex;align-items:center;gap:4px;height:44px;padding:0 15px 0 9px;border-radius:999px;
+  max-width:196px}
+.back{width:19px;height:19px;flex:none;color:var(--gink)}
+.pill .txt{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:1px}
+.pill .nm{font-size:16px;font-weight:700;line-height:1.16;letter-spacing:-.01em;white-space:nowrap}
+.pill .sb{font-size:10.5px;line-height:1.25;color:var(--gink2);white-space:nowrap}
+.right{margin-left:auto;display:flex;align-items:center;gap:11.5px;flex:none}
+.cir{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.cat{width:15.2px;height:16.4px}
+.cat path,.cat rect,.bur path{vector-effect:non-scaling-stroke}
+.cat{stroke-width:1.70}
+.bur{width:16.4px;height:8.56px;stroke-width:1.30}
+.cr{position:absolute;left:50%;top:50%;width:26.6px;height:26.6px;
+  transform:translate(-50%,-50%) rotate(-90deg)}
+.cr-bg{fill:none;stroke:var(--gring);stroke-width:4.60}
+.cr-fg{fill:none;stroke:var(--gnum);stroke-width:4.60;stroke-linecap:round;
+  stroke-dasharray:107;stroke-dashoffset:40}
+.num{font-size:11px;font-weight:600;letter-spacing:-.02em;color:var(--gnum);
+  font-variant-numeric:tabular-nums}
+.ico-ink{color:var(--gico)}
+
+/* 消息 */
+.msgs{position:absolute;left:0;right:0;top:76px;padding:0 14px;display:flex;
+  flex-direction:column;gap:8px;z-index:1}
+.m{max-width:76%;font-size:13.5px;line-height:1.5;padding:9px 12px;border-radius:15px;
+  color:var(--mink);box-shadow:0 2px 10px -7px rgba(20,26,44,.45)}
+.m.l{align-self:flex-start;background:var(--mfill-l);border-bottom-left-radius:5px}
+.m.r{align-self:flex-end;background:var(--mfill-r);border-bottom-right-radius:5px}
+
+/* 底部 */
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 12px 24px;z-index:4}
+.crow{display:flex;align-items:center;gap:8px}
+.toggle{width:46px;height:46px;border-radius:17px;flex:none;display:flex;align-items:center;
+  justify-content:center}
+.gi{flex:1;min-width:0;height:50px;border-radius:25px;display:flex;align-items:center;gap:6px;
+  padding:0 12px 0 10px}
+.gi .ph{flex:1;font-size:14px;color:var(--gph);white-space:nowrap;overflow:hidden}
+.gi .ic{width:19px;height:19px;flex:none;display:flex;align-items:center;justify-content:center;
+  color:var(--gico);opacity:.9}
+.gi .ic.send{color:var(--gsend)}
+
+.dockwrap{display:none}
+body.mode-dock .crow{display:none}
+body.mode-dock .dockwrap{display:flex}
+.dock{width:100%;height:54px;border-radius:999px;display:flex;align-items:center;padding:0 4px}
+.dock .it{flex:1;height:46px;border-radius:999px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:9.5px;color:var(--gico)}
+.dock .it i{width:17px;height:17px;border-radius:5px;background:currentColor;opacity:.62;display:block}
+.dock .it.on{background:var(--gact)}
+
+/* ── 面板 ── */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 24px 60px -40px rgba(0,0,0,.9)}
+.sec{padding:16px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:none}
+.sec h2{font-size:11px;margin:0 0 12px;color:var(--acc2);letter-spacing:.07em;
+  text-transform:uppercase;font-weight:650}
+.ctl{margin-bottom:15px}
+.ctl:last-child{margin-bottom:0}
+.ctl .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;
+  margin-bottom:7px;color:#c3cbe0}
+.ctl .lab var{font-style:normal;color:var(--acc2);font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{-webkit-appearance:none;width:100%;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--acc) 0 var(--p,50%),rgba(255,255,255,.12) var(--p,50%) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:#fff;border:3px solid var(--acc);margin-top:-6.5px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.presets.two{grid-template-columns:1fr 1fr}
+.presets button{font:inherit;font-size:12px;padding:9px 4px;border-radius:9px;cursor:pointer;
+  background:rgba(255,255,255,.06);color:#c9d1e6;border:1px solid rgba(255,255,255,.10);line-height:1.35}
+.presets button small{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.presets button.on{background:rgba(127,140,240,.20);border-color:rgba(127,140,240,.65);color:#fff}
+
+.facts{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:12.5px}
+.facts span{color:var(--dim)}
+.facts b{font-weight:600;font-variant-numeric:tabular-nums;color:#dfe6f6;text-align:right}
+pre{margin:0;padding:14px 16px;background:#0f141b;font:11.5px/1.85 ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:#cfd8ea;overflow-x:auto;white-space:pre}
+.copy{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid rgba(127,140,240,.5);
+  background:rgba(127,140,240,.16);color:#dfe4ff;font:inherit;font-size:13px;cursor:pointer}
+.note{padding:13px 16px;font-size:12px;line-height:1.8;color:var(--dim);background:#12171e;
+  border-top:1px solid var(--line)}
+.note b{color:#c9d1e6;font-weight:600}
+.note em{color:var(--acc2);font-style:normal}
+.tiny{font-size:11.5px;color:var(--dim);margin-top:9px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="wall"></div>
+
+      <div class="top">
+        <div class="pill gl">
+          <svg class="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5 L7.5 12 L15.5 19.5"/></svg>
+          <div class="txt"><div class="nm">Hi</div><div class="sb">正在输入中 …</div></div>
+        </div>
+        <div class="right">
+          <div class="cir gl">
+            <svg class="cat" viewBox="0 0 38 41" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M6.4 13 L6.0 2.2 L14.4 8.2 Q19 11.0 23.6 8.2 L32.0 2.2 L31.6 13 A19 16 0 1 1 6.4 13 Z"/>
+              <rect x="12" y="19.2" width="14" height="14.8" rx="4.6"/>
+              <path d="M12 26.6 H26"/>
+            </svg>
+          </div>
+          <div class="cir gl">
+            <svg class="cr" viewBox="0 0 40 40"><circle class="cr-bg" cx="20" cy="20" r="17"/><circle class="cr-fg" cx="20" cy="20" r="17"/></svg>
+            <span class="num">0</span>
+          </div>
+          <div class="cir gl">
+            <svg class="bur" viewBox="0 0 42 22" fill="none" stroke="currentColor" stroke-linecap="butt">
+              <path d="M0 1.7 H42"/><path d="M0 11 H42"/><path d="M0 20.3 H42"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="msgs">
+        <div class="m l">今天雪下得好大，你那边也一样吗</div>
+        <div class="m l">我把窗边的位置留给你了</div>
+        <div class="m r">嗯……我在</div>
+      </div>
+
+      <div class="bottom">
+        <div class="crow">
+          <div class="toggle gl">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="ico-ink"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div class="gi gl">
+            <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span class="ph">Awaiting thee……</span>
+            <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8z"/></svg></span>
+            <span class="ic send"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M2.9 20.6 22 12 2.9 3.4v6.6L16 12 2.9 14z"/></svg></span>
+          </div>
+        </div>
+        <div class="dockwrap">
+          <div class="dock gl">
+            <div class="it on"><i></i>主页</div><div class="it"><i></i>聊天</div>
+            <div class="it"><i></i>心潮</div><div class="it"><i></i>探索</div><div class="it"><i></i>记忆</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tiny" style="margin-top:10px">按住下面按钮可暂时隐去全部玻璃，看原始壁纸。</div>
+  </div>
+
+  <div class="panel">
+    <div class="sec">
+      <h1>玻璃通透度 · 真壁纸对照</h1>
+      <p class="sub">问题不在「有没有玻璃」，在两个数：<b>白纱厚度</b>（把它糊成一片奶白）和 <b>模糊半径</b>（把雪花磨没了）。<br>
+      这版把两者拆开给你单独拉：纱降到 <em>.35 以下</em>、模糊降到 <em>3px 以内</em>，壁纸的纹理和木板缝就能透出来，玻璃只剩边缘的一道高光。</p>
+
+      <div class="ctl">
+        <div class="lab"><span>档位</span><var id="vn">C 轻透</var></div>
+        <div class="presets" id="ps">
+          <button data-k="A">A 现状<small>纱 20 糊</small></button>
+          <button data-k="B">B 薄雾<small>纱 8 糊</small></button>
+          <button data-k="C" class="on">C 轻透<small>纱 3 糊</small></button>
+          <button data-k="D">D 全透<small>不糊</small></button>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <div class="lab"><span>白纱厚度</span><var id="vs">0.35 ×</var></div>
+        <input type="range" id="ss" min="0" max="1.2" step="0.01" value="0.42">
+      </div>
+      <div class="ctl">
+        <div class="lab"><span>模糊半径</span><var id="vb">3 px</var></div>
+        <input type="range" id="sb" min="0" max="26" step="0.5" value="3">
+      </div>
+      <div class="ctl">
+        <div class="lab"><span>亮度</span><var id="vv">1.00 ×</var></div>
+        <input type="range" id="sv" min="0.80" max="1.20" step="0.01" value="1.00">
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>场景</h2>
+      <div class="presets two" style="margin-bottom:9px">
+        <button id="tLight" class="on">浅色主题</button>
+        <button id="tDark">深色主题</button>
+      </div>
+      <div class="presets two">
+        <button id="mIn" class="on">输入框 50</button>
+        <button id="mDock">dock 54</button>
+      </div>
+      <div class="presets two" style="margin-top:9px">
+        <button id="bare">按住看原壁纸</button>
+        <button id="reset">回到 C 档</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>实际出来的值</h2>
+      <div class="facts">
+        <span>白纱最上层 alpha</span><b id="fa1">0.175</b>
+        <span>白纱中段 alpha</span><b id="fa2">0.112</b>
+        <span>白纱底层 alpha</span><b id="fa3">0.133</b>
+        <span>底白 / 底黑 alpha</span><b id="fa4">0.084</b>
+        <span>描边 alpha</span><b id="fb">0.232</b>
+        <span>内高光 alpha</span><b id="fh">0.322</b>
+        <span>saturate</span><b id="fs">1.08</b>
+        <span>模糊后还能剩多少细节</span><b id="fd">看不清 / 半糊 / 清楚</b>
+      </div>
+    </div>
+
+    <pre id="code"></pre>
+    <div class="sec" style="padding:12px 16px">
+      <button class="copy" id="cp">复制这段 CSS</button>
+    </div>
+    <div class="note">
+      <b>为什么降模糊比降白纱更管用：</b>白纱只让颜色变淡，纹理还在；<em>blur 20px 是把半径 20px 内的像素平均掉</em>，
+      雪花那种 2~3px 的线直接消失，剩下的就只是一团颜色。<br>
+      所以「透」要靠 blur 下来，「像玻璃」要靠边框 + 内高光撑着，不靠白纱。
+    </div>
+  </div>
+</div>
+
+<script>
+const ref = {
+  light:{ a:[.50,.32,.38], under:[250,251,255,.24], bd:.46, hi:.55,
+          ink:'#16181D', ink2:'rgba(22,24,29,.72)', num:'#2E3670',
+          ring:'rgba(96,106,158,.40)', ico:'#333A4D', ph:'#333B4B',
+          shadow:'0 8px 22px -14px rgba(16,24,44,.42)',
+          mfillL:'rgba(255,255,255,.88)', mfillR:'rgba(255,255,255,.60)', mink:'#242A36',
+          act:'rgba(255,255,255,.58)', send:'#5B6BE0' },
+  dark:{  a:[.13,.07,.10], under:[6,9,16,.30], bd:.17, hi:.10,
+          ink:'#F2F5FB', ink2:'rgba(242,245,251,.70)', num:'#E3E9FF',
+          ring:'rgba(150,162,210,.42)', ico:'#E8ECF8', ph:'rgba(242,245,251,.62)',
+          shadow:'0 10px 26px -16px rgba(0,0,0,.62)',
+          mfillL:'rgba(34,40,54,.82)', mfillR:'rgba(34,40,54,.58)', mink:'#E9EEFA',
+          act:'rgba(255,255,255,.13)', send:'#A9B4FF' }
+};
+
+const P = { k:'C', s:0.42, blur:4, br:1.00, dark:false, mode:'in' };
+const PRE = {
+  A:{s:1.00, blur:20, brL:1.10, brD:0.72},
+  B:{s:0.60, blur:9,  brL:1.02, brD:0.84},
+  C:{s:0.42, blur:4,  brL:1.00, brD:0.90},
+  D:{s:0.26, blur:1,  brL:1.00, brD:0.94}
+};
+const $ = s => document.querySelector(s);
+const f3 = v => Math.max(0, Math.min(1, v)).toFixed(3);
+
+function paint(){
+  const r = P.dark ? ref.dark : ref.light;
+  const S = P.s, B = P.blur;
+  const a1 = r.a[0]*S, a2 = r.a[1]*S, a3 = r.a[2]*S;
+  /* 深色：暗纱不跟 S 线性归零，留一层基础压暗，否则白字浮在白壁纸上看不见 */
+  const a4 = P.dark ? (0.16 + 0.14*S) : r.under[3]*S;
+  const bd = r.bd * (0.62 + 0.38*S);
+  const hi = r.hi * (0.45 + 0.55*S);
+  const sat = (1 + 0.50*Math.min(1, B/20)).toFixed(2);
+
+  const fill = `linear-gradient(158deg,rgba(255,255,255,${f3(a1)}),rgba(255,255,255,${f3(a2)}) 52%,rgba(255,255,255,${f3(a3)})),` +
+               `rgba(${r.under[0]},${r.under[1]},${r.under[2]},${f3(a4)})`;
+
+  const st = document.documentElement.style;
+  st.setProperty('--gfill', fill);
+  st.setProperty('--gbd', `rgba(255,255,255,${f3(bd)})`);
+  st.setProperty('--ghi', `rgba(255,255,255,${f3(hi)})`);
+  st.setProperty('--gbw', '.5px');
+  st.setProperty('--gblur', B + 'px');
+  st.setProperty('--gsat', sat);
+  st.setProperty('--gbr', P.br.toFixed(2));
+  st.setProperty('--gshadow', r.shadow);
+  st.setProperty('--gink', r.ink);
+  st.setProperty('--gink2', r.ink2);
+  st.setProperty('--gnum', r.num);
+  st.setProperty('--gring', r.ring);
+  st.setProperty('--gico', r.ico);
+  st.setProperty('--gph', r.ph);
+  st.setProperty('--gact', r.act);
+  st.setProperty('--gsend', r.send);
+  st.setProperty('--mfill-l', r.mfillL);
+  st.setProperty('--mfill-r', r.mfillR);
+  st.setProperty('--mink', r.mink);
+
+  $('#vs').textContent = S.toFixed(2) + ' ×';
+  $('#vb').textContent = B.toFixed(1).replace('.0','') + ' px';
+  $('#vv').textContent = P.br.toFixed(2) + ' ×';
+  $('#fa1').textContent = f3(a1);
+  $('#fa2').textContent = f3(a2);
+  $('#fa3').textContent = f3(a3);
+  $('#fa4').textContent = f3(a4);
+  $('#fb').textContent = f3(bd);
+  $('#fh').textContent = f3(hi);
+  $('#fs').textContent = sat;
+  $('#fd').textContent = B <= 4 ? '清楚' : B <= 10 ? '半糊' : '看不清';
+
+  $('#ss').style.setProperty('--p', (S/1.2*100)+'%');
+  $('#sb').style.setProperty('--p', (B/26*100)+'%');
+  $('#sv').style.setProperty('--p', ((P.br-0.80)/0.40*100)+'%');
+  document.querySelectorAll('#ps button').forEach(b=>b.classList.toggle('on', b.dataset.k===P.k));
+
+  const themeSel = P.dark ? '[data-theme="dark"]' : ':root';
+  $('#code').textContent =
+`/* ${P.k} 档 · ${P.dark?'深色':'浅色'}主题 */
+${themeSel}{
+  --glass-fill: ${fill};
+  --glass-bd: rgba(255,255,255,${f3(bd)});
+  --glass-hi: rgba(255,255,255,${f3(hi)});
+  --glass-filter: blur(${B}px) saturate(${sat}) brightness(${P.br.toFixed(2)});
+  --glass-shadow: ${r.shadow}, inset 0 .5px 0 var(--glass-hi);
+}
+/* 结构与现在一致：.ct-glass::before 吃这几个 token */
+.ct-glass::before{
+  background: var(--glass-fill);
+  border: .5px solid var(--glass-bd);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+}`;
+}
+
+$('#ps').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  P.k = b.dataset.k;
+  const pre = PRE[P.k];
+  P.s = pre.s; P.blur = pre.blur; P.br = P.dark ? pre.brD : pre.brL;
+  $('#ss').value = P.s; $('#sb').value = P.blur; $('#sv').value = P.br;
+  $('#vn').textContent = b.textContent.split('纱')[0].trim();
+  paint();
+};
+$('#ss').oninput = e => { P.s = +e.target.value; P.k=''; $('#vn').textContent='自定义'; paint(); };
+$('#sb').oninput = e => { P.blur = +e.target.value; P.k=''; $('#vn').textContent='自定义'; paint(); };
+$('#sv').oninput = e => { P.br = +e.target.value; P.k=''; $('#vn').textContent='自定义'; paint(); };
+
+$('#tLight').onclick = () => { P.dark=false;
+  P.br = P.k ? PRE[P.k].brL : P.br; $('#sv').value=P.br;
+  $('#tLight').classList.add('on'); $('#tDark').classList.remove('on'); paint(); };
+$('#tDark').onclick = () => { P.dark=true;
+  P.br = P.k ? PRE[P.k].brD : P.br; $('#sv').value=P.br;
+  $('#tDark').classList.add('on'); $('#tLight').classList.remove('on'); paint(); };
+$('#mIn').onclick = () => { document.body.classList.remove('mode-dock'); $('#mIn').classList.add('on'); $('#mDock').classList.remove('on'); };
+$('#mDock').onclick = () => { document.body.classList.add('mode-dock'); $('#mDock').classList.add('on'); $('#mIn').classList.remove('on'); };
+$('#reset').onclick = () => { P.dark=false; P.k='C';
+  P.s=PRE.C.s; P.blur=PRE.C.blur; P.br=PRE.C.brL;
+  $('#ss').value=P.s; $('#sb').value=P.blur; $('#sv').value=P.br;
+  $('#tLight').classList.add('on'); $('#tDark').classList.remove('on');
+  $('#vn').textContent='C 轻透'; paint(); };
+
+const bareBtn = $('#bare');
+['mousedown','touchstart'].forEach(ev=>bareBtn.addEventListener(ev, e=>{e.preventDefault();document.body.classList.add('bare')}));
+['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>bareBtn.addEventListener(ev, ()=>document.body.classList.remove('bare')));
+
+$('#cp').onclick = async () => {
+  try{ await navigator.clipboard.writeText($('#code').textContent); $('#cp').textContent='已复制'; }
+  catch(e){ $('#cp').textContent='长按代码手动复制'; }
+  setTimeout(()=>$('#cp').textContent='复制这段 CSS',1600);
+};
+
+function fit(){
+  const ph=$('#phone'), st=document.querySelector('.stage');
+  if(window.innerWidth>900){ ph.style.transform=''; st.style.height=''; return; }
+  const w=Math.min(window.innerWidth-24,390), s=w/390;
+  ph.style.transform=`scale(${s})`;
+  st.style.height=(844*s)+'px';
+}
+window.addEventListener('resize', fit);
+fit(); paint();
+</script>
+</body>
+</html>
