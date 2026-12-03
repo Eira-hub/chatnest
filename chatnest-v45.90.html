@@ -1326,6 +1326,14 @@ html .dock .dock-btn.near{color:var(--dock-ic,var(--ball-on))}
 .ag-hero-s{margin-top:3px;font-size:10.5px;color:rgba(234,241,252,.46)}
 #agentSheet .set-label{font-size:11px;letter-spacing:.12em;color:var(--text3);padding:12px 2px 6px}
 #agentSheet .set-input{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:var(--text)}
+.rel-time{display:flex;gap:8px;align-items:center}
+.rel-time input{box-sizing:border-box;height:38px;padding:0 11px;border-radius:11px;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);
+  color:#EFF4FC;font-size:13px;font-family:inherit;outline:none;transition:border-color .18s}
+.rel-time input:focus{border-color:rgba(165,185,220,.50)}
+.rel-time input::placeholder{color:rgba(234,241,252,.28)}
+#agRelLabel{flex:1;min-width:0}
+#agRelSince{width:140px;flex:none;color-scheme:dark;text-align:left}
 .ag-field{padding:9px 0 3px}
 .ag-field label{display:block;font-size:11.5px;letter-spacing:.08em;color:rgba(236,243,255,.60);margin-bottom:5px}
 .ag-field textarea,.ag-small{width:100%;box-sizing:border-box;background:rgba(255,255,255,.055);
@@ -2949,6 +2957,14 @@ body.selmode .msg.picked{box-shadow:0 0 0 2px var(--accent);border-radius:18px}
     <div class="ag-field"><label>性格</label><textarea id="agPersonality" maxlength="600" placeholder="外冷内热、嘴硬、心软，写你感觉得到的"></textarea></div>
     <div class="ag-field"><label>说话方式</label><textarea id="agSpeech" maxlength="600" placeholder="短句、口语、偶尔损你两句"></textarea></div>
     <div class="ag-field"><label>跟你的关系</label><textarea id="agRelation" maxlength="600" placeholder="怎么认识的、现在算什么关系"></textarea></div>
+    <div class="ag-field">
+      <label>关系计时（显示在顶栏名字下面）</label>
+      <div class="rel-time">
+        <input id="agRelLabel" maxlength="8" placeholder="在一起" autocomplete="off" spellcheck="false">
+        <input id="agRelSince" type="date" autocomplete="off">
+      </div>
+      <div class="ag-hint" id="agRelHint">填了这两栏，顶栏就显示「在一起 100 天」，天数每天自己 +1；不填则显示上面那段关系的第一个分句。</div>
+    </div>
     <div class="ag-field"><label>不要做</label><textarea id="agTaboo" maxlength="600" placeholder="别叫宝贝、别说教、别每句都加表情"></textarea></div>
     <button class="ag-toggle" id="agFullToggle" type="button">看全文（自动拼好的提示词，可以直接改）</button>
     <div class="ag-full hidden" id="agFullWrap">
@@ -3034,12 +3050,6 @@ body.selmode .msg.picked{box-shadow:0 0 0 2px var(--accent);border-radius:18px}
         <input class="ci-remark" id="ciFace" type="text" maxlength="24"
                placeholder="顶栏胶囊中间的表情，如 ^_^" autocomplete="off" spellcheck="false">
       </div>
-    </div>
-    <div class="ci-card">
-      <button class="ci-row" id="ciAgentRow" type="button">
-        <span class="ci-lab">角色设定<span class="ci-sub" id="ciAgentSub">人设 / 记忆 / 头像 / 默认模型</span></span>
-        <span class="ci-arrow">›</span>
-      </button>
     </div>
     <div class="ci-card">
       <label class="ci-row">
@@ -6763,7 +6773,16 @@ window.faceTxtSafe=faceTxtSafe;
 
   /* v45.76 右边两枚新钮：角色头像 / 上下文环，都进聊天信息页（与「更多」同一落点） */
   const _openInfo=()=>{ try{ if(typeof openChatInfo==='function') openChatInfo(); }catch(err){} };
-  const _ag=document.getElementById('ctAgent'); if(_ag) _ag.addEventListener('click',_openInfo);
+  /* v45.90 猫头＝角色卡入口（原来这里进的是聊天信息页，跟三条杠重复） */
+  const _ag=document.getElementById('ctAgent');
+  if(_ag) _ag.addEventListener('click',function(){
+    try{
+      var aid=state.agentId||'';
+      if(!aid){ aid=(currentAgent()||{}).id||''; }
+      if(aid && typeof openAgentEditor==='function') openAgentEditor(aid);
+      else if(typeof openAgentList==='function') openAgentList();
+    }catch(e){}
+  });
   const _cx=document.getElementById('ctCtx'); if(_cx) _cx.addEventListener('click',_openInfo);
   const more=document.getElementById('ctMore');
   if(more) more.addEventListener('click',()=>{
@@ -6824,8 +6843,6 @@ window.faceTxtSafe=faceTxtSafe;
     var sess=curSession();
     var _ca=currentAgent();
     document.getElementById('ciName').textContent=agentDisplayName(_ca)||aiName();
-    var _sub=document.getElementById('ciAgentSub');
-    if(_sub) _sub.textContent=(agentDisplayName(_ca)||aiName())+' · 人设 / 记忆 / 模型';
     var av=''; try{ av=agentAvatar(_ca)||''; }catch(e){}
     var img=document.getElementById('ciAvatar');
     if(av){ img.src=av; img.style.display=''; } else { img.removeAttribute('src'); img.style.display='none'; }
@@ -6841,19 +6858,6 @@ window.faceTxtSafe=faceTxtSafe;
     ciPaintWall();
     openSheet('chatInfoSheet');
   };
-
-  /* v45.33 「角色设定」：跳到当前会话所属角色的编辑页（人设 / 记忆 / 头像 / 模型）。
-     角色页 z-index 10，直接盖在这一页上面，返回时还回到这里，不用先关掉本页。 */
-  var agentRow=document.getElementById('ciAgentRow');
-  if(agentRow) agentRow.addEventListener('click', function(){
-    var aid='';
-    try{ aid=state.agentId||''; }catch(e){}
-    if(!aid){ try{ aid=currentAgent().id||''; }catch(e){} }
-    try{
-      if(aid && typeof openAgentEditor==='function') openAgentEditor(aid);
-      else if(typeof openAgentList==='function') openAgentList();
-    }catch(e){}
-  });
 
   document.getElementById('ciStar').addEventListener('change', async function(){
     var on=this.checked, id=state.convId;
@@ -7464,6 +7468,7 @@ function openAgentEditor(id){
   const c=agCardOf(a);
   set('agIdentity',c.identity); set('agPersonality',c.personality); set('agSpeech',c.speech);
   set('agRelation',c.relation); set('agTaboo',c.taboo);
+  set('agRelLabel',c.relLabel); set('agRelSince',c.relSince||'');
   set('agOpener',a?a.opener:'');
   const ta=document.getElementById('agPersona');
   if(ta) ta.value=agUsingFull?(a.persona||''):agPersonaAuto();
@@ -7490,7 +7495,8 @@ function agCollect(){
   return {
     name:g('agName'), tagline:g('agTagline'), avatar:window.agAvatarData||'',
     card:{identity:g('agIdentity'),personality:g('agPersonality'),speech:g('agSpeech'),
-          relation:g('agRelation'),taboo:g('agTaboo')},
+          relation:g('agRelation'),taboo:g('agTaboo'),
+          relLabel:g('agRelLabel'),relSince:g('agRelSince')},
     persona:persona,
     model:(document.getElementById('agModel')||{}).value||'',
     thinking:agSegValue(),
@@ -7510,6 +7516,7 @@ async function agSave(){
       state.agents=r.agents||state.agents;
       toast('改好了');
       agClose('agentSheet');
+      try{ if(window.ctSubPaint) window.ctSubPaint(); }catch(e){}   /* v45.90 关系计时即时生效 */
       try{ renderAgentList(); }catch(e){}
       try{ ssRender(); }catch(e){}
     }else{
