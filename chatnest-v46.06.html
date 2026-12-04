@@ -4784,6 +4784,14 @@ function cropApply(){
     try{ localStorage.setItem(LS.wallImg,url); }
     catch(e){ toast('图太大压不进去，缩放小一点再试',1800); return; }
     const c=wallConf(); c.mode='image'; wallSave(c); wallApply();
+    /* v46.06 换完壁纸要立刻能看见。没显式选过显示方式时默认还是渐变，
+       渐变铺满整屏、壁纸被盖在底下，看起来就是"换了个寂寞"。 */
+    try{
+      if(!localStorage.getItem('cn_home_bgmode')){
+        localStorage.setItem('cn_home_bgmode','glass');
+        if(typeof applyHomeMode==='function') applyHomeMode();
+      }
+    }catch(e){}
     cropClose();
     toast('壁纸换好啦',1500);
     return;
