@@ -2859,12 +2859,11 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
   -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
   padding:2px 2px 4px;margin-left:-2px;margin-right:-2px;scrollbar-width:none}
 .mm-picks::-webkit-scrollbar{display:none}
-/* v46.20 滑切角色时整块内容轻轻滑进来，给手指一个方向感 */
-@keyframes mm-swap-r{from{opacity:.55;transform:translateX(-14px)}to{opacity:1;transform:none}}
-@keyframes mm-swap-l{from{opacity:.55;transform:translateX(14px)}to{opacity:1;transform:none}}
-.mm-swap-r{animation:mm-swap-r .26s var(--ease)}
-.mm-swap-l{animation:mm-swap-l .26s var(--ease)}
-.mm-pick{flex:0 0 calc(50% - 5px);scroll-snap-align:start;
+.mm-picks::after{content:'';flex:0 0 30%;height:1px}   /* 尾巴留白，最后一张也能吸到左边 */
+/* v46.21 换角色时只有下半部分淡进来，横向位移只属于角色卡条本身 */
+@keyframes mm-fade{from{opacity:.28}to{opacity:1}}
+.mm-picks ~ *{animation:mm-fade .3s var(--ease)}
+.mm-pick{flex:0 0 66%;max-width:240px;scroll-snap-align:start;
   display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:16px;text-align:left;
   background:var(--glass-fill);border:.5px solid var(--glass-bd);
   backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);
@@ -2931,12 +2930,9 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .mm-r-n{flex:none;font-family:var(--serif);font-size:12px;color:var(--text2)}
 .mm-foot{margin:22px 2px 0;font-size:9.5px;line-height:1.9;color:var(--text3);letter-spacing:.03em}
 @media (max-width:340px){ .mm{padding-left:16px;padding-right:16px} .mm-pick{padding:9px 10px} .mm-pick-n{font-size:12px} }
-/* v46.20 窄屏两张卡各占一半，「Orion（望舒）」会被截成「Orion（望…」：
-   字号收到 10.5 并压掉字距，全名刚好一行，不折行也不省略 */
+/* v46.21 窄屏卡片占 72% 宽，名字不用再缩字号 */
 @media (max-width:360px){
-  .mm-pick{padding:10px 9px;gap:8px}
-  .mm-pick-n{font-size:10.5px;letter-spacing:0}
-  .mm-pick-m{font-size:9px;letter-spacing:0}
+  .mm-pick{flex:0 0 72%;padding:10px 11px;gap:9px}
 }
 
 </style>
@@ -4197,6 +4193,15 @@ async function memRender(){
     +'<div class="mm-sec"><span class="mm-sec-t">WHAT HE READS</span><span class="mm-sec-n">字符数</span></div>'
     +'<div class="mm-card"><div class="mm-bar">'+bar+'</div>'+reads+'</div>'
     +'<div class="mm-foot">数字都是现算的：手稿＝TA 说过的句数，心潮＝从第一句数到今天。长期记忆摘要还没生成过，所以书架和册子先空着。</div>';
+
+  /* 重建后把角色条滚回选中那张，否则每次都会跳回第一张 */
+  const pk=box.querySelector('.mm-picks');
+  if(pk){
+    const cs=[].slice.call(pk.querySelectorAll('.mm-pick'));
+    let idx=0;
+    for(let i=0;i<cs.length;i++){ if(cs[i].getAttribute('data-aid')===MEM.cur){ idx=i; break; } }
+    if(idx>0 && cs[0]){ pk.scrollLeft = idx*(cs[0].offsetWidth+10); }
+  }
 }
 (function(){
   const box=document.getElementById('mmBody'); if(!box) return;
@@ -4211,37 +4216,30 @@ async function memRender(){
   });
 })();
 
-/* ═════ v46.20 角色切换可以左右滑 ═════
-   只认「从角色卡上起手」的横滑：页面其他地方照旧竖向滚，不会误触。
-   角色多到卡片条本身能横滚时，交给原生滚动，不再抢手势。 */
+/* ═════ v46.21 角色卡条自己滑 ═════
+   卡片条是这一页唯一的横向滚动容器：手指拖的是它本身，松手吸附到最近一张，
+   选中跟着走；页面不横移，下面内容只做一次淡入。 */
 (function(){
-  let sx=0, sy=0, on=false;
-  document.addEventListener('touchstart', function(e){
-    const p=e.target.closest && e.target.closest('.mm-picks');
-    if(!p){ on=false; return; }
-    on=true; sx=e.touches[0].clientX; sy=e.touches[0].clientY;
-  }, {passive:true, capture:true});
-  document.addEventListener('touchend', function(e){
-    if(!on) return; on=false;
-    const p=document.querySelector('.mm-picks'); if(!p) return;
-    const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
-    if(Math.abs(dx)<42 || Math.abs(dx)<Math.abs(dy)*1.25) return;   /* 竖向滑动不算 */
-    if(p.scrollWidth > p.clientWidth+4) return;                     /* 能滚就让它滚 */
-    const ids=agentsSorted().map(function(a){ return a.id; });
-    const i=ids.indexOf(MEM.cur); if(i<0) return;
-    const j=dx<0 ? Math.min(ids.length-1,i+1) : Math.max(0,i-1);
-    if(j===i) return;
-    MEM.cur=ids[j];
-    try{ localStorage.setItem('cn_mem_agent',MEM.cur); }catch(err){}
-    const box=document.getElementById('mmBody');
-    if(box){
-      box.classList.remove('mm-swap-l','mm-swap-r');
-      void box.offsetWidth;                       /* 强制重排，同一方向连滑也能重播 */
-      box.classList.add(dx<0?'mm-swap-l':'mm-swap-r');
-    }
-    memRender();
-  }, {passive:true});
+  let t=0;
+  document.addEventListener('scroll', function(e){
+    const p=e.target;
+    if(!p || !p.classList || !p.classList.contains('mm-picks')) return;
+    clearTimeout(t);
+    t=setTimeout(function(){ mmPickCommit(p); }, 130);
+  }, true);
 })();
+function mmPickCommit(p){
+  const cards=[].slice.call(p.querySelectorAll('.mm-pick'));
+  if(!cards.length) return;
+  const step=cards[0].offsetWidth+10;
+  let idx=Math.round(p.scrollLeft/step);
+  idx=Math.max(0,Math.min(cards.length-1,idx));
+  const aid=cards[idx].getAttribute('data-aid');
+  if(!aid || aid===MEM.cur) return;
+  MEM.cur=aid;
+  try{ localStorage.setItem('cn_mem_agent',aid); }catch(e){}
+  memRender();
+}
 
 /* ───────── 会话 ───────── */
 async function loadSessions(){
