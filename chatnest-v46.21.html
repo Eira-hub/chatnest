@@ -291,7 +291,7 @@ html[data-theme="dark"]{--mt-fg:rgba(226,232,245,.60)}
 .msg.user .mtime{text-align:right}
 @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 .msg.user{flex-direction:row-reverse}
-.avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;margin-top:2px;overflow:hidden;
+.avatar{width:33px;height:33px;border-radius:50%;flex-shrink:0;margin-top:2px;overflow:hidden;
   background:radial-gradient(circle at 36% 32%,#F3E7CD,#C7A878 62%,#8F7448);display:flex;align-items:center;justify-content:center}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .avatar svg{width:16px;height:16px;color:rgba(10,14,30,.75)}
@@ -2859,11 +2859,11 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
   -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
   padding:2px 2px 4px;margin-left:-2px;margin-right:-2px;scrollbar-width:none}
 .mm-picks::-webkit-scrollbar{display:none}
-.mm-picks::after{content:'';flex:0 0 30%;height:1px}   /* 尾巴留白，最后一张也能吸到左边 */
+.mm-picks::after{content:'';flex:0 0 calc(50% - 5px);height:1px}   /* 尾巴留一张卡的宽度：两列照旧并排，条本身还能滑一格 */
 /* v46.21 换角色时只有下半部分淡进来，横向位移只属于角色卡条本身 */
 @keyframes mm-fade{from{opacity:.28}to{opacity:1}}
 .mm-picks ~ *{animation:mm-fade .3s var(--ease)}
-.mm-pick{flex:0 0 66%;max-width:240px;scroll-snap-align:start;
+.mm-pick{flex:0 0 calc(50% - 5px);scroll-snap-align:start;
   display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:16px;text-align:left;
   background:var(--glass-fill);border:.5px solid var(--glass-bd);
   backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);
@@ -2930,9 +2930,10 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .mm-r-n{flex:none;font-family:var(--serif);font-size:12px;color:var(--text2)}
 .mm-foot{margin:22px 2px 0;font-size:9.5px;line-height:1.9;color:var(--text3);letter-spacing:.03em}
 @media (max-width:340px){ .mm{padding-left:16px;padding-right:16px} .mm-pick{padding:9px 10px} .mm-pick-n{font-size:12px} }
-/* v46.21 窄屏卡片占 72% 宽，名字不用再缩字号 */
+/* v46.21 窄屏保持两列，只收一点内边距 */
 @media (max-width:360px){
-  .mm-pick{flex:0 0 72%;padding:10px 11px;gap:9px}
+  .mm-pick{padding:10px 9px;gap:8px}
+  .mm-pick-n{font-size:11px;letter-spacing:0}
 }
 
 </style>
@@ -4742,9 +4743,10 @@ function aiMsgNode(chunk, o){
   return el;
 }
 function voiceMsgNode(text){
+  /* v46.22 语音条也是独立一条：带自己的头像和时间，不再挂在上一句下面当续行 */
   const el=document.createElement('div');
-  el.className='msg ai cont';
-  el.innerHTML='<div class="avatar"></div><div class="col"><div class="bubble">'+makeVoiceBar(text)+'</div></div>';
+  el.className='msg ai';
+  el.innerHTML='<div class="avatar">'+avatarSvg('ai')+'</div><div class="col"><div class="bubble">'+makeVoiceBar(text)+'</div><div class="mtime">'+fmtClock()+'</div></div>';
   el.dataset.raw=text;        /* v34 长按可复制语音文本 */
   return el;
 }
