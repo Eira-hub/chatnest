@@ -4788,6 +4788,17 @@ function pokeAgentCfg(a){
   a=a||{}; const c=a.card||{};
   return {verb:String(c.pokeVerb||POKE_DEF.verb),suffix:String(c.pokeSuffix||POKE_DEF.suffix)};
 }
+/* v46.23 TA 在聊天里改了拍一拍，后端已写回角色卡，前端这份 state.agents 还是旧的。
+   不同步的话，TA 拍完你立刻去拍它，本地会先按旧词拼一句，SSE 回来再跳成新的。 */
+function pokeApplyCard(m){
+  if(!m || m.by!=='ai') return;
+  try{
+    const a=(typeof currentAgent==='function'?currentAgent():null);
+    if(!a||!a.card) return;
+    if(m.verb) a.card.pokeVerb=String(m.verb);
+    if(m.suffix) a.card.pokeSuffix=String(m.suffix);
+  }catch(e){}
+}
 function pokeText(target){
   const my=pokeMyCfg();
   if(target==='self') return '你'+my.verb+'自己的'+my.suffix;
@@ -4909,6 +4920,7 @@ async function doPoke(target){
         if(!data) continue;
         let o; try{ o=JSON.parse(data); }catch(e){ continue; }
         if(ev==='poke'&&o.message){
+          pokeApplyCard(o.message);
           tmp.dataset.mid=o.message.id||'';
           tmp.classList.remove('pending');
           const t=tmp.querySelector('.pk-t'); if(t) t.textContent=o.message.text||'';
@@ -5402,6 +5414,7 @@ async function send(silentUser, opt){
           }
         }else if(ev==='poke' && obj.message){
           /* v46.02 AI 主动拍你：居中的一句旁白，插在这条回复之前 */
+          pokeApplyCard(obj.message);
           const pn=pokeNode(obj.message);
           if(ab&&ab.parentNode) ab.parentNode.insertBefore(pn,ab);
           else inner.appendChild(pn);
