@@ -437,8 +437,7 @@ html.lq-bub .msg .bubble{
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.lq-bub .msg .bubble::before,
 html.lq-bub .msg .bubble::after{display:none!important}
-html.lq-bub .msg .bubble .body code,
-html.lq-bub .msg .bubble .voicebar{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.18)}
+html.lq-bub .msg .bubble .body code{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.18)}
 /* 玻璃只该盖在壁纸上；主页/探索/开屏这些同层视图要压在上面，
    否则从聊天退回主页的那 0.2 秒淡出里会看到气泡残影 */
 html.lq-bub #viewHome,
@@ -473,41 +472,35 @@ html.bub-glass.ub-lt .pv-bubble.me,html.bub-glass.ab-lt .pv-bubble.peer{
 .bubble .body h1,.bubble .body h2,.bubble .body h3{font-family:var(--serif);font-weight:500;margin:10px 0 4px;font-size:16.5px}
 .bubble .body p{margin:0}
 .bubble .body code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.88em;background:rgba(255,255,255,.09);padding:1px 6px;border-radius:6px}
-/* v46.24 语音条方案 B：胶囊当气泡本体，宽度跟文字气泡一样（col 的 84%）。
-   之前固定 200px，宽屏上缩成一小坨，跟旁边的字泡对不齐。 */
+/* v46.26 语音条不再自己画胶囊：玻璃、圆角、边框、棱环全交给 .bubble，
+   语音条只是一层透明布局，所以跟旁边的文字气泡是同一块玻璃、同一个圆角。 */
 .msg .col.col-voice{width:84%;max-width:84%}
-.msg .col.col-voice .bubble{width:100%;padding:0;background:none!important;background-image:none!important;
-  border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.msg .col.col-voice .bubble::before,.msg .col.col-voice .bubble::after{display:none!important}
-.voicebar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:40px;padding:0 14px;
-  border-radius:999px;
-  background:linear-gradient(160deg,rgba(124,139,201,.17),rgba(124,139,201,.075) 58%,rgba(124,139,201,.115));
-  border:1px solid rgba(124,139,201,.30);
-  backdrop-filter:blur(12px) saturate(1.12);-webkit-backdrop-filter:blur(12px) saturate(1.12);
-  cursor:pointer;user-select:none;-webkit-user-select:none;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.18);
-  transition:background .15s,transform .12s}
-.voicebar:active{background:rgba(124,139,201,.26);transform:scale(.988)}
-.voicebar .vp{width:0;height:0;border-left:11px solid var(--accent);border-top:7px solid transparent;border-bottom:7px solid transparent;flex:none;transition:all .15s}
-.voicebar.playing .vp{width:11px;height:14px;border:none;border-left:4px solid var(--accent);border-right:4px solid var(--accent)}
+.msg .col.col-voice .bubble{width:100%;padding:9px 12px}
+.voicebar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:30px;padding:0;
+  background:none;border:0;cursor:pointer;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;transition:opacity .12s}
+.voicebar:active{opacity:.7}
+.voicebar .vp{width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;flex:none;transition:all .15s;opacity:.85}
+.voicebar.playing .vp{width:11px;height:14px;border:none;border-left:4px solid currentColor;border-right:4px solid currentColor}
 .voicebar .waves{flex:1;display:flex;align-items:center;justify-content:space-between;height:16px;min-width:0}
-.voicebar .waves i{display:block;width:2.5px;border-radius:2px;background:var(--accent);opacity:.62;transform-origin:center;flex:none}
-.voicebar.playing .waves i{animation:wv .7s ease-in-out infinite alternate}
+.voicebar .waves i{display:block;width:2.5px;border-radius:2px;background:currentColor;opacity:.42;transform-origin:center;flex:none}
+.voicebar.playing .waves i{opacity:.6;animation:wv .7s ease-in-out infinite alternate}
 .voicebar.playing .waves i:nth-child(2n){animation-delay:.18s}
 .voicebar.playing .waves i:nth-child(3n){animation-delay:.33s}
 @keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
-.voicebar .vt{font-size:10.5px;color:var(--text3);flex:none;letter-spacing:.4px;min-width:32px;text-align:right}
-/* v46.25 语音转文字：语音胶囊下面挂转写文字，默认两行，点一下展开全文 */
+.voicebar .vt{font-size:11px;color:inherit;opacity:.55;flex:none;letter-spacing:.3px;min-width:30px;
+  text-align:right;font-variant-numeric:tabular-nums}
+/* v46.25 语音转文字：语音条下面挂转写文字，默认两行，点一下展开全文 */
 .vwrap{width:100%;display:flex;flex-direction:column;align-items:stretch}
-.vtext{margin:7px 0 2px;padding:0 3px;font-size:12.5px;line-height:1.6;color:var(--text2);
+.vtext{margin:8px 0 1px;padding:0;font-size:12.5px;line-height:1.6;color:inherit;opacity:.86;
   letter-spacing:.01em;white-space:pre-wrap;word-break:break-word;cursor:pointer;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   transition:opacity .15s}
-.vtext:active{opacity:.72}
+.vtext:active{opacity:.62}
 .vtext.open{display:block;-webkit-line-clamp:unset;overflow:visible}
-.vmore{display:inline-block;margin:5px 0 0 3px;font-size:11px;line-height:1.2;color:var(--accent);
-  letter-spacing:.04em;cursor:pointer;opacity:.9}
-.vmore:active{opacity:.6}
+.vmore{display:inline-block;margin:6px 0 0;font-size:11px;line-height:1.2;color:inherit;
+  opacity:.55;letter-spacing:.04em;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.vmore:active{opacity:.35}
 .pre{background:rgba(4,7,16,.65);border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
 .pre .lang{font-size:11px;color:var(--text3);padding:6px 12px 0;letter-spacing:.12em}
 .pre code{display:block;padding:10px 12px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre}
@@ -4501,6 +4494,81 @@ function mdInline(p){
 }
 let curAudio=null, curBar=null, curSeq=0;
 const WAVE_H=[5,9,13,7,11,6,12,8,5];
+/* v46.26 语音条右边的字改成时长。
+   拿到真值之前先按语速估一个（中文约 4.2 字/秒），播放或预读到真值就写进
+   localStorage，下次打开直接显示准的——不能每次渲染都去合成一遍读时长。 */
+const TTS_DUR=new Map();
+(function(){ try{
+  const o=JSON.parse(localStorage.getItem('cn_tts_dur')||'{}');
+  Object.keys(o).forEach(k=>TTS_DUR.set(k,o[k]));
+}catch(e){} })();
+function ttsKey(t){
+  let h=5381; const s=String(t||'');
+  for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0;
+  return (h>>>0).toString(36)+'_'+s.length;
+}
+function ttsDurGet(t){ return TTS_DUR.get(ttsKey(t))||0; }
+function ttsDurSet(t,s){
+  if(!(s>0)) return;
+  TTS_DUR.set(ttsKey(t), Math.round(s*10)/10);
+  if(TTS_DUR.size>260) TTS_DUR.delete(TTS_DUR.keys().next().value);
+  try{
+    const o={}; TTS_DUR.forEach((v,k)=>{ o[k]=v; });
+    localStorage.setItem('cn_tts_dur', JSON.stringify(o));
+  }catch(e){}
+}
+function ttsDurGuess(t){
+  const s=String(t||''); let n=0;
+  for(const ch of s){ n += /[\u4e00-\u9fa5]/.test(ch) ? 1 : 0.3; }
+  return Math.max(1, Math.round(n/4.2));
+}
+function fmtSec(s){ return Math.max(0,Math.round(s))+'″'; }
+function fmtLeft(s){ return Math.max(0,Math.ceil(s))+'″'; }
+function audioDur(url){
+  return new Promise(function(res){
+    const a=new Audio(); let done=false;
+    const fin=v=>{ if(done) return; done=true; res(v); };
+    a.addEventListener('loadedmetadata', ()=>fin(isFinite(a.duration)?a.duration:0), {once:true});
+    a.addEventListener('error', ()=>fin(0), {once:true});
+    setTimeout(()=>fin(0), 9000);
+    a.preload='metadata'; a.src=url;
+  });
+}
+/* 预读：一次会话最多补 6 条，并发 2。历史里几十条全合成会白烧额度，
+   超出的就先显示估算值，点开播放时自然会校正。 */
+const DUR_Q=[]; let DUR_N=0; let DUR_BUDGET=6;   /* 整页最多自动补 6 条，省额度 */
+function ttsDurQueue(bar, text){
+  text=String(text||'').trim();
+  if(!bar||!text||ttsDurGet(text)) return;
+  if(DUR_BUDGET<=0) return;
+  DUR_BUDGET--;
+  DUR_Q.push({bar:bar, text:text}); ttsPump();
+}
+function ttsPump(){
+  while(DUR_N<2 && DUR_Q.length){
+    const j=DUR_Q.shift(); DUR_N++;
+    (async function(){
+      try{
+        let c=TTS_CACHE.get(j.text);
+        if(!c){
+          const res=await apiFetch('/api/tts',{method:'POST', body:{text:j.text,
+            voice_base:localStorage.getItem(LS.voiceBase)||'',
+            voice_key:localStorage.getItem(LS.voiceKey)||'',
+            voice_tid:localStorage.getItem(LS.voiceTid)||''}});
+          if(!res.ok) return;
+          const blob=await res.blob();
+          c={url:URL.createObjectURL(blob)};
+          TTS_CACHE.set(j.text,c);
+        }
+        const d=await audioDur(c.url);
+        if(!(d>0)) return;
+        ttsDurSet(j.text,d);
+        const vt=j.bar.querySelector('.vt');
+        if(vt && j.bar.isConnected && !j.bar.classList.contains('playing')) vt.textContent=fmtSec(d);
+      }catch(e){}finally{ DUR_N--; ttsPump(); }
+    })();
+  }
+}
 function makeVoiceBar(text){
   /* v46.24 宽度铺开后 9 根太稀，40 根循环 9 个高度，space-between 均分，密度才像声纹 */
   const seq = Array.from({length:40}, (_, i) => WAVE_H[i % WAVE_H.length]);
@@ -4515,8 +4583,9 @@ function makeVoiceBar(text){
     .join('\n')
     .replace(/\n{2,}/g,'\n')     /* 字幕只有两行，段间空行会白吃一行，压成单换行 */
     .trim();
+  const sec = ttsDurGet(raw) || ttsDurGuess(t);
   return '<div class="vwrap">'
-    + '<div class="voicebar" data-text="'+esc(raw)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">听我说</span></div>'
+    + '<div class="voicebar" data-text="'+esc(raw)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">'+fmtSec(sec)+'</span></div>'
     + (t ? '<div class="vtext">'+esc(t)+'</div>' : '')
     + '</div>';
 }
@@ -4534,7 +4603,9 @@ function vtextInitAll(){
 const TTS_CACHE=new Map();
 async function playBar(bar, text){
   if(curAudio){ try{curAudio.pause();}catch(e){} if(curBar&&curBar!==bar) curBar.classList.remove('playing'); }
-  curBar = bar; bar.classList.add('playing'); bar.querySelector('.vt').textContent='…';  const mySeq = ++curSeq;
+  const vt=bar.querySelector('.vt');
+  const keep=vt.textContent;                 /* v46.26 加载中先留着原来的时长，不要闪「…」 */
+  curBar = bar; bar.classList.add('playing'); const mySeq = ++curSeq;
   try{
     /* v40.45 会话内缓存：同一文本点过直接秒播 */
     let c = TTS_CACHE.get(text);
@@ -4551,19 +4622,32 @@ async function playBar(bar, text){
     }
     const au = new Audio(c.url);
     curAudio = au;
-    au.addEventListener('loadedmetadata', ()=>{ if(curBar===bar&&isFinite(au.duration)) bar.querySelector('.vt').textContent=Math.round(au.duration)+'″'; });
-    au.addEventListener('ended', ()=>{ if(curBar===bar){ bar.classList.remove('playing'); bar.querySelector('.vt').textContent='再听'; } });
-    au.addEventListener('error', ()=>{ if(curBar===bar){ bar.classList.remove('playing'); bar.querySelector('.vt').textContent='听不了'; } });
+    au.addEventListener('loadedmetadata', ()=>{
+      if(!isFinite(au.duration)) return;
+      ttsDurSet(text, au.duration);           /* 拿到真值就记下来，下次渲染直接显示 */
+      if(curBar===bar && vt) vt.textContent=fmtSec(au.duration);
+    });
+    /* 播放中显示剩余，播完回到总时长——跟微信一致，也顺手回答了「这条还有多久」 */
+    au.addEventListener('timeupdate', ()=>{
+      if(curBar!==bar || !vt || !isFinite(au.duration)) return;
+      vt.textContent=fmtLeft(au.duration-au.currentTime);
+    });
+    au.addEventListener('ended', ()=>{ if(curBar===bar){ bar.classList.remove('playing'); if(vt) vt.textContent=fmtSec(au.duration); } });
+    au.addEventListener('error', ()=>{ if(curBar===bar){ bar.classList.remove('playing'); if(vt) vt.textContent='--″'; } });
     await au.play();
   }catch(e){
-    if(mySeq===curSeq){ bar.classList.remove('playing'); bar.querySelector('.vt').textContent='听我说'; toast(e.message||'语音合成失败'); }
+    if(mySeq===curSeq){
+      bar.classList.remove('playing');
+      if(vt) vt.textContent=keep||fmtSec(ttsDurGuess(text));
+      toast(e.message||'语音合成失败');
+    }
   }
 }
 document.addEventListener('click', function(e){
   const bar = e.target.closest('.voicebar'); if(!bar) return;
   e.preventDefault();
   const text = bar.dataset.text || '';
-  if(curAudio && curBar===bar && !curAudio.paused){ curAudio.pause(); bar.classList.remove('playing'); bar.querySelector('.vt').textContent='暂停中'; return; }
+  if(curAudio && curBar===bar && !curAudio.paused){ curAudio.pause(); bar.classList.remove('playing'); return; }   /* 暂停时停在剩余秒数，跟微信一样 */
   if(curAudio && curBar===bar && curAudio.readyState>0){ bar.classList.add('playing'); curAudio.play(); return; }
   playBar(bar, text);
 });
@@ -4818,6 +4902,8 @@ function voiceMsgNode(text){
   el.innerHTML='<div class="avatar">'+avatarSvg('ai')+'</div><div class="col col-voice"><div class="bubble">'+makeVoiceBar(text)+'</div><div class="mtime">'+fmtClock()+'</div></div>';
   el.dataset.raw=text;        /* v34 长按可复制语音文本 */
   setTimeout(vtextInitAll, 50);   /* v46.25 插进 DOM 后才知道有没有折到第三行 */
+  const _vb=el.querySelector('.voicebar');
+  if(_vb) setTimeout(function(){ ttsDurQueue(_vb, text); }, 150);   /* v46.26 后台补真实时长 */
   return el;
 }
 /* v45.54 角色归一化。
