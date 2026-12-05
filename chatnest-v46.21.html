@@ -2913,6 +2913,8 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .mm-bk-h span.hit:active{opacity:.6}
 .mm-id{display:flex;align-items:center;gap:11px;margin-top:12px;cursor:pointer}
 .mm-id:active{opacity:.72}
+.mm-id [data-edit]{cursor:pointer}
+.mm-id-s[data-edit]:active{opacity:.62}
 .mm-id-av{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;display:block;
   background:linear-gradient(135deg,#8B9CD0,#56679F);border:.5px solid rgba(255,255,255,.30);
   box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -4296,14 +4298,12 @@ async function memRender(){
   const duo =
     '<div class="mm-duo">'
     + '<div class="mm-book">'
-      + '<div class="mm-bk-h"><b>我是谁</b><span>我的档案</span></div>'
+      + '<div class="mm-bk-h"><b>我是谁</b><span class="hit" data-edit="av">点头像换图</span></div>'
       + '<div class="mm-id">'
         + '<span class="mm-id-av" data-edit="av">'+(meAvUrl?'<img src="'+esc(meAvUrl)+'" alt="">':'')+'</span>'
         + '<span class="mm-id-i" data-edit="nick"><span class="mm-id-n">'+esc(meNick||'还没起名字')+'</span>'
-        + '<span class="mm-id-s">点头像换图 · 点名字改称呼</span></span>'
+        + '<span class="mm-id-s" data-edit="rel">'+esc(relTxt||'关系还没写')+'</span></span>'
       + '</div>'
-      + '<div class="mm-kv" data-edit="nick"><b>昵称</b><span class="'+(meNick?'':'dim')+'">'+esc(meNick||'未填')+'</span></div>'
-      + kvRow('关系', relTxt, 'rel')
       + '<div class="mm-kv" data-edit="birth"><b>生日</b><span class="'+(meBday?'':'dim')+'">'+esc(meBday||'未填')+'</span></div>'
     + '</div>'
     + '<div class="mm-book">'
