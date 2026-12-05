@@ -4038,7 +4038,10 @@ async function boot(){
       const db=document.getElementById('dockbar'); if(db) db.classList.add('flat');
       /* v46.21 旧链接兼容：以前 /memory.html 的书签/PWA 缓存会 302 到 /?view=memory，
          这里认出参数直接落在记忆视图，不用再点一次底栏。 */
-      if(/[?&]view=memory\b/.test(location.search)){ try{ showMemory(true); syncDock('memory'); }catch(e){} }
+      if(/[?&]view=memory\b/.test(location.search)){
+        try{ showMemory(true); syncDock('memory'); }catch(e){}
+        try{ history.replaceState(null,'',location.pathname); }catch(e){}   /* 地址栏擦干净，刷新不再弹回记忆页 */
+      }
     }catch(err){}
   }
 }
