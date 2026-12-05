@@ -4133,7 +4133,7 @@ async function memRender(){
   const layers=[
     ['shelf','书架','事实和它的索引 · Bookshelf', S.sumLines? S.sumLines+' 条' : '—', MEM_ICO.shelf],
     ['quill','手稿','原话层，只追加 · Manuscript', (S.ai||0)+' 句', MEM_ICO.quill],
-    ['heart','心层','什么时候、什么心情 · Heart', S.days? S.days+' 天' : '—', MEM_ICO.heart],
+    ['heart','心潮','什么时候、什么心情 · Tide', S.days? S.days+' 天' : '—', MEM_ICO.heart],
     ['books','两本册子','叙事卷 · 心账 · Two Books', S.sum? S.sum+' 字' : '—', MEM_ICO.books]
   ].map(function(x){
     return '<button class="mm-layer" type="button" data-layer="'+x[0]+'">'
@@ -4167,7 +4167,7 @@ async function memRender(){
     +'<div class="mm-note">四层都还只是架子，点开先给一句提示。</div>'
     +'<div class="mm-sec"><span class="mm-sec-t">WHAT HE READS</span><span class="mm-sec-n">字符数</span></div>'
     +'<div class="mm-card"><div class="mm-bar">'+bar+'</div>'+reads+'</div>'
-    +'<div class="mm-foot">数字都是现算的：手稿＝TA 说过的句数，心层＝从第一句数到今天。长期记忆摘要还没生成过，所以书架和册子先空着。</div>';
+    +'<div class="mm-foot">数字都是现算的：手稿＝TA 说过的句数，心潮＝从第一句数到今天。长期记忆摘要还没生成过，所以书架和册子先空着。</div>';
 }
 (function(){
   const box=document.getElementById('mmBody'); if(!box) return;
