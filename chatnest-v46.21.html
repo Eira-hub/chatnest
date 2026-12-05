@@ -4563,6 +4563,7 @@ function ttsPump(){
         const d=await audioDur(c.url);
         if(!(d>0)) return;
         ttsDurSet(j.text,d);
+        j.bar.dataset.sec=Math.round(d);
         const vt=j.bar.querySelector('.vt');
         if(vt && j.bar.isConnected && !j.bar.classList.contains('playing')) vt.textContent=fmtSec(d);
       }catch(e){}finally{ DUR_N--; ttsPump(); }
@@ -4583,9 +4584,9 @@ function makeVoiceBar(text){
     .join('\n')
     .replace(/\n{2,}/g,'\n')     /* 字幕只有两行，段间空行会白吃一行，压成单换行 */
     .trim();
-  const sec = ttsDurGet(raw) || ttsDurGuess(t);
+  const sec = Math.round(ttsDurGet(raw) || ttsDurGuess(t));
   return '<div class="vwrap">'
-    + '<div class="voicebar" data-text="'+esc(raw)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">'+fmtSec(sec)+'</span></div>'
+    + '<div class="voicebar" data-text="'+esc(raw)+'" data-sec="'+sec+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">'+fmtSec(sec)+'</span></div>'
     + (t ? '<div class="vtext">'+esc(t)+'</div>' : '')
     + '</div>';
 }
@@ -4602,7 +4603,15 @@ function vtextInitAll(){
 /* v40.45 语音缓存：文本→{url}，会话级内存缓存，重复播放不再请求后端、不重复扣语音服务积分，刷新后清空 */
 const TTS_CACHE=new Map();
 async function playBar(bar, text){
-  if(curAudio){ try{curAudio.pause();}catch(e){} if(curBar&&curBar!==bar) curBar.classList.remove('playing'); }
+  if(curAudio){
+    try{curAudio.pause();}catch(e){}
+    if(curBar&&curBar!==bar){
+      curBar.classList.remove('playing');
+      /* 上一条被切走时，把它的剩余秒数还原成总时长，不然会一直停在「2″」 */
+      const pv=curBar.querySelector('.vt'), ps=curBar.dataset.sec;
+      if(pv&&ps) pv.textContent=ps+'″';
+    }
+  }
   const vt=bar.querySelector('.vt');
   const keep=vt.textContent;                 /* v46.26 加载中先留着原来的时长，不要闪「…」 */
   curBar = bar; bar.classList.add('playing'); const mySeq = ++curSeq;
@@ -4625,6 +4634,7 @@ async function playBar(bar, text){
     au.addEventListener('loadedmetadata', ()=>{
       if(!isFinite(au.duration)) return;
       ttsDurSet(text, au.duration);           /* 拿到真值就记下来，下次渲染直接显示 */
+      bar.dataset.sec=Math.round(au.duration);
       if(curBar===bar && vt) vt.textContent=fmtSec(au.duration);
     });
     /* 播放中显示剩余，播完回到总时长——跟微信一致，也顺手回答了「这条还有多久」 */
