@@ -4036,42 +4036,13 @@ async function boot(){
       showXc(false); syncDock('home'); showHome(true); showExplore(false);
       setDock(true); setDockFlat(true);
       const db=document.getElementById('dockbar'); if(db) db.classList.add('flat');
+      /* v46.21 旧链接兼容：以前 /memory.html 的书签/PWA 缓存会 302 到 /?view=memory，
+         这里认出参数直接落在记忆视图，不用再点一次底栏。 */
+      if(/[?&]view=memory\b/.test(location.search)){ try{ showMemory(true); syncDock('memory'); }catch(e){} }
     }catch(err){}
   }
 }
 
-/* v46.21 记忆页真正长在 chatnest 里：和主页/探索同层的 flat 视图，
-   底栏「记忆」只切视图，不再整页跳 memory.html（那份 745KB 的复制品会叠层、卡顿）。 */
-let memoryShown=false;
-function hideMemoryOnly(){
-  memoryShown=false;
-  const s=document.getElementById('viewMemory'); if(s) s.classList.add('hidden');
-}
-function showMemory(on){
-  const sec=document.getElementById('viewMemory'); if(!sec) return;
-  if(!on){ hideMemoryOnly(); return; }
-  hideMemoryOnly();                        /* 先把自己标成 off，避免和下面的互斥判断打架 */
-  try{ if(homeShown) showHome(false); }catch(e){}
-  try{ if(exploreShown) showExplore(false); }catch(e){}
-  try{ if(sessionsShown) hideSessionsOnly(); }catch(e){}
-  try{ if(xcShown) showXc(false); }catch(e){}
-  memoryShown=true;
-  sec.classList.remove('hidden');
-  const stream=document.getElementById('stream');
-  const comp=document.querySelector('.composer');
-  const crow=comp?comp.querySelector('.composer-row'):null;
-  const splash=document.getElementById('splash');
-  const top=document.getElementById('chatTop'); if(top) top.classList.add('hidden');   /* 聊天页顶栏别压在阁楼上 */
-  if(stream) stream.classList.add('hidden');
-  if(crow) crow.classList.add('hidden');
-  if(splash) splash.classList.add('hidden');
-  try{ setPlus(false); }catch(e){}
-  try{ wallApply(); }catch(e){}
-  try{ memPaintBg(); }catch(e){}
-  try{ sec.scrollTop=0; }catch(e){}
-  memRender();
-}
-window.showMemory=showMemory;
 
 /* ═══════════════ v46.18 记忆页（v46.21 并入主文件）═══════════════
    每角色一间阁楼：先选人，再看那间屋子的四层东西。
@@ -4091,27 +4062,12 @@ function memN(n){ n=Math.max(0,Math.round(n||0)); return n>=1000 ? (n/1000).toFi
    所以永远只显示默认深蓝。主页壁纸真正的存储是 cn_wall(JSON) + cn_wall_img。 */
 function memPaintBg(){
   const sec=document.getElementById('viewMemory'); if(!sec) return;
-  const base='linear-gradient(180deg,#2B3A67 0%,#0F1B3D 100%)';
+  /* v46.21 并入主文件后，#wallpaper 就在这一页背后：有壁纸就整块透明让底下那张透出来，
+     不再自己再铺一遍图（745KB 的复制品里那样做等于把大图 dataURL 画两次，手机上很吃内存）。 */
   let c={}; try{ c=wallConf(); }catch(e){}
   const mode=c.mode||'default';
-  if(mode==='image'){
-    let img=''; try{ img=localStorage.getItem(LS.wallImg)||''; }catch(e){}
-    if(img){
-      /* 主页那一层暗纱是 #wallpaper .dim（opacity=dim/100），这里折成上下两段渐变 */
-      const d=Math.max(0,Math.min(100,(c.dim==null?36:+c.dim)))/100;
-      sec.style.background='linear-gradient(180deg,rgba(6,9,18,'+(0.18+d*0.55).toFixed(2)+') 0%,rgba(4,6,12,'+(0.42+d*0.50).toFixed(2)+') 100%),url('+img+') center/cover no-repeat';
-      return;
-    }
-  }
-  if(mode==='custom' && (c.c1||c.c2)){
-    sec.style.background='linear-gradient(180deg,'+(c.c1||'#A5B9DC')+','+(c.c2||'#0A0F22')+')';
-    return;
-  }
-  if(mode==='preset'){
-    const p=WALL_PRESETS[+c.pi||0];
-    if(p){ sec.style.background=p.c; return; }
-  }
-  sec.style.background=base;
+  if(mode!=='default'){ sec.style.background='transparent'; return; }
+  sec.style.background='linear-gradient(180deg,#2B3A67 0%,#0F1B3D 100%)';
 }
 /* 把某个角色的记忆账算一遍：段数/句数/字数/天数/摘要 —— 全是真的，没有假数据 */
 async function memStats(aid){
@@ -7417,7 +7373,7 @@ function showHome(on){
   const sec=document.getElementById('viewHome');
   if(!sec)return;
   if(on&&sessionsShown)hideSessionsOnly();
-  if(on&&typeof memoryShown!=='undefined'&&memoryShown)hideMemoryOnly();   /* v46.21 从记忆页回主页要把那层收掉 */
+  if(on&&memoryShown)hideMemoryOnly();   /* v46.21 从记忆页回主页要把那层收掉 */
   const stream=document.getElementById('stream');
   const splash=document.getElementById('splash');
   const comp=document.querySelector('.composer');
@@ -7437,7 +7393,7 @@ function showExplore(on){
   const sec=document.getElementById('viewExplore');
   if(!sec)return;
   if(on&&sessionsShown)hideSessionsOnly();
-  if(on&&typeof memoryShown!=='undefined'&&memoryShown)hideMemoryOnly();
+  if(on&&memoryShown)hideMemoryOnly();
   const vh=document.getElementById('viewHome');
   if(vh&&vh.classList.contains('hm-light'))sec.classList.add('hm-light');else sec.classList.remove('hm-light');
   const stream=document.getElementById('stream');
@@ -7993,7 +7949,7 @@ function showXc(on){
   const sec=document.getElementById('viewXc');
   if(!sec) return;
   if(on&&sessionsShown)hideSessionsOnly();
-  if(on&&typeof memoryShown!=='undefined'&&memoryShown)hideMemoryOnly();
+  if(on&&memoryShown)hideMemoryOnly();
   const stream=document.getElementById('stream');
   const comp=document.querySelector('.composer');
   const crow=comp?comp.querySelector('.composer-row'):null;
@@ -8135,7 +8091,7 @@ function hideSessionsOnly(){
 function showSessions(on){
   const sec=document.getElementById('viewSessions'); if(!sec) return;
   if(!on){ hideSessionsOnly(); return; }
-  if(typeof memoryShown!=='undefined'&&memoryShown)hideMemoryOnly();
+  if(memoryShown)hideMemoryOnly();
   sessionsShown=true;
   showHome(false); showExplore(false); showXc(false);
   sec.classList.remove('hidden');
@@ -8147,6 +8103,38 @@ function showSessions(on){
   try{ loadSessions().then(()=>{ if(sessionsShown) ssRender(); }); }catch(e){}
 }
 window.showSessions=showSessions;
+
+/* v46.21 记忆页跟主页/探索同层：底栏「记忆」只切视图，不再整页跳 745KB 的 memory.html。
+   放在这一段（和 showHome/showSessions 同一个 script）才能读到 homeShown 这些状态；
+   跨 <script> 段的 let 是看不见的，早先那版就是因此没把主页收掉，两层叠在一起。 */
+var memoryShown=false;
+function hideMemoryOnly(){
+  memoryShown=false;
+  const s=document.getElementById('viewMemory'); if(s) s.classList.add('hidden');
+}
+function showMemory(on){
+  const sec=document.getElementById('viewMemory'); if(!sec) return;
+  if(!on){ hideMemoryOnly(); return; }
+  memoryShown=true;
+  showHome(false); showExplore(false); showXc(false);
+  if(sessionsShown) hideSessionsOnly();
+  const stream=document.getElementById('stream');
+  const comp=document.querySelector('.composer');
+  const crow=comp?comp.querySelector('.composer-row'):null;
+  const splash=document.getElementById('splash');
+  const top=document.getElementById('chatTop'); if(top) top.classList.add('hidden');
+  if(stream) stream.classList.add('hidden');
+  if(crow) crow.classList.add('hidden');
+  if(splash) splash.classList.add('hidden');
+  try{ setPlus(false); }catch(e){}
+  sec.classList.remove('hidden');
+  try{ wallApply(); }catch(e){}
+  try{ memPaintBg(); }catch(e){}
+  try{ sec.scrollTop=0; }catch(e){}
+  memRender();
+}
+window.showMemory=showMemory;
+
 
 /* 长按菜单 */
 let ssMenuTarget=null;
