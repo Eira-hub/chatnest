@@ -4080,8 +4080,8 @@ async function memStats(aid){
   const o={convs:0,ai:0,me:0,chars:0,days:0,sum:0,sumLines:0,card:0,tail:0,first:'',last:'',convUsed:0};
   const ss=(state.sessions||[]).filter(function(x){ return String(x.agent_id||'ji')===String(aid); });
   o.convs=ss.length;
-  /* v46.19 4 路并发取：串行时每段会话一个 RTT，角色聊得多就要等十几秒 */
-  const packs=await mapLimit(ss,4,async function(se){
+  /* v46.19 8 路并发取：串行时每段会话一个 RTT，角色聊得多就要等十几秒 */
+  const packs=await mapLimit(ss,8,async function(se){
     try{ const r=await api('/api/sessions/'+se.conv_id+'/messages'); return {se:se, ms:(r.messages||r||[])}; }
     catch(e){ return {se:se, ms:[]}; }
   });
@@ -4123,7 +4123,10 @@ async function memRender(){
   let saved=''; try{ saved=localStorage.getItem('cn_mem_agent')||''; }catch(e){}
   if(!MEM.cur || !agents.some(function(a){ return a.id===MEM.cur; }))
     MEM.cur = agents.some(function(a){ return a.id===saved; }) ? saved : agents[0].id;
-  if(!MEM.stats[MEM.cur]) box.innerHTML='<div class="mm-load">正在翻阁楼…</div>';
+  if(!MEM.stats[MEM.cur]){
+    const nSS=(state.sessions||[]).filter(function(x){ return String(x.agent_id||'ji')===String(MEM.cur); }).length;
+    box.innerHTML='<div class="mm-load">正在翻阁楼… '+(nSS?nSS+' 段对话，一段段数':'')+'</div>';
+  }
   await Promise.all(agents.map(function(a){ return memStats(a.id); }));
 
   const id=MEM.cur, S=MEM.stats[id]||{}, A=agentById(id)||{};
