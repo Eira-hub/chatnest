@@ -4513,7 +4513,7 @@ function makeVoiceBar(text){
     .filter(l => !/^\s*([-*_]\s*){3,}$/.test(l))        /* --- / *** / ___ 独立成行的分隔线 */
     .map(l => l.replace(/^\s*#{1,6}\s*/,'').replace(/\*\*/g,''))
     .join('\n')
-    .replace(/\n{3,}/g,'\n\n')
+    .replace(/\n{2,}/g,'\n')     /* 字幕只有两行，段间空行会白吃一行，压成单换行 */
     .trim();
   return '<div class="vwrap">'
     + '<div class="voicebar" data-text="'+esc(raw)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">听我说</span></div>'
