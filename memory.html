@@ -2855,9 +2855,13 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .mm-sub{margin-top:9px;font-size:11px;line-height:1.9;color:var(--text2);letter-spacing:.04em}
 .mm-sub em{font-style:normal;display:block;margin-top:2px;font-family:var(--serif);font-size:9.5px;letter-spacing:.16em;color:var(--text3)}
 .mm-load{padding:40px 0;text-align:center;font-size:11.5px;color:var(--text3);letter-spacing:.14em}
-/* 角色卡：两列，选中的那块亮一圈 */
-.mm-picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
-.mm-pick{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:16px;text-align:left;
+/* 角色卡：一条横排，可左右滑（v46.20）；选中的那块亮一圈 */
+.mm-picks{display:flex;gap:10px;margin-top:20px;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  padding:2px 2px 4px;margin-left:-2px;margin-right:-2px;scrollbar-width:none}
+.mm-picks::-webkit-scrollbar{display:none}
+.mm-pick{flex:0 0 calc(50% - 5px);scroll-snap-align:start;
+  display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:16px;text-align:left;
   background:var(--glass-fill);border:.5px solid var(--glass-bd);
   backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);
   box-shadow:var(--glass-shadow);transition:border-color .2s var(--ease),box-shadow .2s var(--ease),transform .16s var(--ease)}
@@ -4039,22 +4043,31 @@ async function mapLimit(arr,n,fn){
 }
 function memN(n){ n=Math.max(0,Math.round(n||0)); return n>=1000 ? (n/1000).toFixed(1)+'k' : String(n); }
 /* 记忆页的背景跟主页同一套：主页用什么底，这里就用什么底。
-   主页普通模式是渐变（颜色存在 cn_home_grad），壁纸模式是 cn_home_bgimg 那张图 + 一层暗纱。
-   不这么做的话，从深色主页切过来会突然变成白底，玻璃卡也没东西可透。 */
+   v46.20 修：以前读的是 cn_home_bgmode / cn_home_bgimg 这些根本不存在的键，
+   所以永远只显示默认深蓝。主页壁纸真正的存储是 cn_wall(JSON) + cn_wall_img。 */
 function memPaintBg(){
   const sec=document.getElementById('viewMemory'); if(!sec) return;
-  let mode='grad', img='', g=['#2B3A67','#0F1B3D'];
-  try{
-    mode=localStorage.getItem('cn_home_bgmode')||'grad';
-    img=localStorage.getItem('cn_home_bgimg')||'';
-    const raw=JSON.parse(localStorage.getItem('cn_home_grad')||'null');
-    if(Array.isArray(raw)&&raw.length>=2) g=[raw[0],raw[1]];
-  }catch(e){}
-  if((mode==='glass'||mode==='image')&&img){
-    sec.style.background='linear-gradient(180deg,rgba(7,10,18,.52) 0%,rgba(6,8,14,.80) 100%),url('+img+') center/cover no-repeat';
-  }else{
-    sec.style.background='linear-gradient(180deg,'+g[0]+' 0%,'+g[1]+' 100%)';
+  const base='linear-gradient(180deg,#2B3A67 0%,#0F1B3D 100%)';
+  let c={}; try{ c=wallConf(); }catch(e){}
+  const mode=c.mode||'default';
+  if(mode==='image'){
+    let img=''; try{ img=localStorage.getItem(LS.wallImg)||''; }catch(e){}
+    if(img){
+      /* 主页那一层暗纱是 #wallpaper .dim（opacity=dim/100），这里折成上下两段渐变 */
+      const d=Math.max(0,Math.min(100,(c.dim==null?36:+c.dim)))/100;
+      sec.style.background='linear-gradient(180deg,rgba(6,9,18,'+(0.18+d*0.55).toFixed(2)+') 0%,rgba(4,6,12,'+(0.42+d*0.50).toFixed(2)+') 100%),url('+img+') center/cover no-repeat';
+      return;
+    }
   }
+  if(mode==='custom' && (c.c1||c.c2)){
+    sec.style.background='linear-gradient(180deg,'+(c.c1||'#A5B9DC')+','+(c.c2||'#0A0F22')+')';
+    return;
+  }
+  if(mode==='preset'){
+    const p=WALL_PRESETS[+c.pi||0];
+    if(p){ sec.style.background=p.c; return; }
+  }
+  sec.style.background=base;
 }
 function memShow(on){
   const sec=document.getElementById('viewMemory'); if(!sec) return;
@@ -4194,6 +4207,32 @@ async function memRender(){
     }
     if(e.target.closest('[data-layer]')) toast('这一层还没接上，先把架子立起来',1800);
   });
+})();
+
+/* ═════ v46.20 角色切换可以左右滑 ═════
+   只认「从角色卡上起手」的横滑：页面其他地方照旧竖向滚，不会误触。
+   角色多到卡片条本身能横滚时，交给原生滚动，不再抢手势。 */
+(function(){
+  let sx=0, sy=0, on=false;
+  document.addEventListener('touchstart', function(e){
+    const p=e.target.closest && e.target.closest('.mm-picks');
+    if(!p){ on=false; return; }
+    on=true; sx=e.touches[0].clientX; sy=e.touches[0].clientY;
+  }, {passive:true, capture:true});
+  document.addEventListener('touchend', function(e){
+    if(!on) return; on=false;
+    const p=document.querySelector('.mm-picks'); if(!p) return;
+    const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    if(Math.abs(dx)<42 || Math.abs(dx)<Math.abs(dy)*1.25) return;   /* 竖向滑动不算 */
+    if(p.scrollWidth > p.clientWidth+4) return;                     /* 能滚就让它滚 */
+    const ids=agentsSorted().map(function(a){ return a.id; });
+    const i=ids.indexOf(MEM.cur); if(i<0) return;
+    const j=dx<0 ? Math.min(ids.length-1,i+1) : Math.max(0,i-1);
+    if(j===i) return;
+    MEM.cur=ids[j];
+    try{ localStorage.setItem('cn_mem_agent',MEM.cur); }catch(err){}
+    memRender();
+  }, {passive:true});
 })();
 
 /* ───────── 会话 ───────── */
