@@ -3321,7 +3321,7 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
         <input id="agPokeVerb" maxlength="8" placeholder="拍了拍" autocomplete="off" spellcheck="false">
         <input id="agPokeSuffix" maxlength="16" placeholder="脑袋" autocomplete="off" spellcheck="false">
       </div>
-      <div class="ag-hint">前一个是动作（拍了拍 / 戳了戳 / 撞了撞），后一个是拍在哪。双击 TA 头像会显示「你 拍了拍 TA 的 脑袋」，双击自己的头像就是拍自己；两边都看得见，TA 想接话就接一句。</div>
+      <div class="ag-hint">这是 TA 的拍一拍：TA 拍你、你拍 TA 都用这两个词。TA 在聊天里说「以后拍我用揉乱的头发」，这两格会跟着变，改完下一拍就生效；双方看到的是同一句，你也可以在这里直接改。</div>
     </div>
     <div class="ag-field"><label>不要做</label><textarea id="agTaboo" maxlength="600" placeholder="别叫宝贝、别说教、别每句都加表情"></textarea></div>
     <button class="ag-toggle" id="agFullToggle" type="button">看全文（自动拼好的提示词，可以直接改）</button>
@@ -4792,7 +4792,11 @@ function pokeText(target){
   const my=pokeMyCfg();
   if(target==='self') return '你'+my.verb+'自己的'+my.suffix;
   const a=(typeof currentAgent==='function'?currentAgent():null)||{};
-  return '你'+my.verb+' '+(a.name||'TA')+'的'+pokeAgentCfg(a).suffix;
+  const c=pokeAgentCfg(a);
+  /* v46.23 跟后端同一口径：拍 TA 用 TA 卡上的动作词和后缀。
+     以前本地先按「我的动词 + TA 的后缀」拼一句，SSE 回来再跳成 TA 的动词，
+     同一句话当场变一次，看着像被谁改掉了。 */
+  return '你'+c.verb+' '+(a.name||'TA')+'的'+c.suffix;
 }
 function pokeIcon(){
   return '<svg class="pk-h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
