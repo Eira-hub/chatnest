@@ -4030,6 +4030,13 @@ async function boot(){
    这一版只做「架子」：所有数字都从现有对话实时算出来，
    点各层只给一句提示，不写库、不跳转。 */
 const MEM = {cur:'', stats:{}};
+/* v46.19 限并发小工具：会话多的时候串行 await 会把页面晾在「正在翻阁楼…」十几秒 */
+async function mapLimit(arr,n,fn){
+  const out=new Array(arr.length); let i=0;
+  async function worker(){ while(i<arr.length){ const k=i++; out[k]=await fn(arr[k]); } }
+  await Promise.all(Array.from({length:Math.min(n,arr.length)||1},worker));
+  return out;
+}
 function memN(n){ n=Math.max(0,Math.round(n||0)); return n>=1000 ? (n/1000).toFixed(1)+'k' : String(n); }
 /* 记忆页的背景跟主页同一套：主页用什么底，这里就用什么底。
    主页普通模式是渐变（颜色存在 cn_home_grad），壁纸模式是 cn_home_bgimg 那张图 + 一层暗纱。
@@ -4073,9 +4080,13 @@ async function memStats(aid){
   const o={convs:0,ai:0,me:0,chars:0,days:0,sum:0,sumLines:0,card:0,tail:0,first:'',last:'',convUsed:0};
   const ss=(state.sessions||[]).filter(function(x){ return String(x.agent_id||'ji')===String(aid); });
   o.convs=ss.length;
-  for(const se of ss){
-    let ms=[];
-    try{ const r=await api('/api/sessions/'+se.conv_id+'/messages'); ms=r.messages||r||[]; }catch(e){}
+  /* v46.19 4 路并发取：串行时每段会话一个 RTT，角色聊得多就要等十几秒 */
+  const packs=await mapLimit(ss,4,async function(se){
+    try{ const r=await api('/api/sessions/'+se.conv_id+'/messages'); return {se:se, ms:(r.messages||r||[])}; }
+    catch(e){ return {se:se, ms:[]}; }
+  });
+  for(const pack of packs){
+    const se=pack.se, ms=pack.ms;
     for(const m of ms){
       if(m.kind==='poke'||m.role==='poke') continue;
       const t=String(m.text||'');
