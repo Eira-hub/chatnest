@@ -497,6 +497,17 @@ html.bub-glass.ub-lt .pv-bubble.me,html.bub-glass.ab-lt .pv-bubble.peer{
 .voicebar.playing .waves i:nth-child(3n){animation-delay:.33s}
 @keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .voicebar .vt{font-size:10.5px;color:var(--text3);flex:none;letter-spacing:.4px;min-width:32px;text-align:right}
+/* v46.25 语音转文字：语音胶囊下面挂转写文字，默认两行，点一下展开全文 */
+.vwrap{width:100%;display:flex;flex-direction:column;align-items:stretch}
+.vtext{margin-top:7px;padding:0 3px;font-size:12.5px;line-height:1.6;color:var(--text2);
+  letter-spacing:.01em;white-space:pre-wrap;word-break:break-word;cursor:pointer;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  transition:opacity .15s}
+.vtext:active{opacity:.72}
+.vtext.open{display:block;-webkit-line-clamp:unset;overflow:visible}
+.vmore{display:inline-block;margin:5px 0 0 3px;font-size:11px;line-height:1.2;color:var(--accent);
+  letter-spacing:.04em;cursor:pointer;opacity:.9}
+.vmore:active{opacity:.6}
 .pre{background:rgba(4,7,16,.65);border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
 .pre .lang{font-size:11px;color:var(--text3);padding:6px 12px 0;letter-spacing:.12em}
 .pre code{display:block;padding:10px 12px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre}
@@ -4494,7 +4505,22 @@ function makeVoiceBar(text){
   /* v46.24 宽度铺开后 9 根太稀，40 根循环 9 个高度，space-between 均分，密度才像声纹 */
   const seq = Array.from({length:40}, (_, i) => WAVE_H[i % WAVE_H.length]);
   const bars = seq.map(h=>'<i style="height:'+h+'px"></i>').join('');
-  return '<div class="voicebar" data-text="'+esc(text)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">听我说</span></div>';
+  /* v46.25 语音转文字：文字本来就跟着 TTS 走，直接挂在胶囊下面当字幕，不用再调 ASR */
+  const t = String(text||'').trim();
+  return '<div class="vwrap">'
+    + '<div class="voicebar" data-text="'+esc(t)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">听我说</span></div>'
+    + (t ? '<div class="vtext">'+esc(t)+'</div>' : '')
+    + '</div>';
+}
+/* v46.25 两行放不下的才挂「全文」；元素刚进 DOM 时量不准，所以延迟扫一遍 */
+function vtextInitAll(){
+  document.querySelectorAll('.vtext:not([data-init])').forEach(function(el){
+    el.dataset.init='1';
+    if(el.scrollHeight - el.clientHeight > 4){
+      const b=document.createElement('span'); b.className='vmore'; b.textContent='全文';
+      el.parentNode.appendChild(b);
+    }
+  });
 }
 /* v40.45 语音缓存：文本→{url}，会话级内存缓存，重复播放不再请求后端、不重复扣语音服务积分，刷新后清空 */
 const TTS_CACHE=new Map();
@@ -4532,6 +4558,26 @@ document.addEventListener('click', function(e){
   if(curAudio && curBar===bar && !curAudio.paused){ curAudio.pause(); bar.classList.remove('playing'); bar.querySelector('.vt').textContent='暂停中'; return; }
   if(curAudio && curBar===bar && curAudio.readyState>0){ bar.classList.add('playing'); curAudio.play(); return; }
   playBar(bar, text);
+});
+/* v46.25 转写文字：点文字本身或「全文」都能展开／收起，不触发播放 */
+document.addEventListener('click', function(e){
+  const more = e.target.closest('.vmore');
+  if(more){
+    e.preventDefault();
+    const t = more.parentNode.querySelector('.vtext');
+    if(t){
+      const open = t.classList.toggle('open');
+      more.textContent = open ? '收起' : '全文';
+    }
+    return;
+  }
+  if(e.target.closest('.vtext')){
+    e.preventDefault();
+    const t = e.target.closest('.vtext');
+    const open = t.classList.toggle('open');
+    const m = t.parentNode.querySelector('.vmore');
+    if(m) m.textContent = open ? '收起' : '全文';
+  }
 });
 /* v45.72 思考链标题：左边的钟图标不动，右边那串 "Thought process" 换成这段思考的中文总结。
    总结由后端在流里给（两种写法都认）：
@@ -4763,6 +4809,7 @@ function voiceMsgNode(text){
   el.className='msg ai';
   el.innerHTML='<div class="avatar">'+avatarSvg('ai')+'</div><div class="col col-voice"><div class="bubble">'+makeVoiceBar(text)+'</div><div class="mtime">'+fmtClock()+'</div></div>';
   el.dataset.raw=text;        /* v34 长按可复制语音文本 */
+  setTimeout(vtextInitAll, 50);   /* v46.25 插进 DOM 后才知道有没有折到第三行 */
   return el;
 }
 /* v45.54 角色归一化。
@@ -5536,7 +5583,10 @@ async function send(silentUser, opt){
       if(vText) frag.appendChild(voiceMsgNode(vText));
       if(hasText) ab.replaceWith(frag);   /* 纯图时保留 typing 气泡等图，避免消息消失 */
     }else{
-      const vb=document.createElement('div'); vb.innerHTML=makeVoiceBar(xBuf.trim()); ab.querySelector('.bubble').appendChild(vb.firstChild);
+      const vb=document.createElement('div'); vb.innerHTML=makeVoiceBar(xBuf.trim());
+      const bb=ab.querySelector('.bubble');
+      while(vb.firstChild) bb.appendChild(vb.firstChild);   /* v46.25 语音胶囊＋字幕一起塞，不能只取 firstChild */
+      setTimeout(vtextInitAll, 50);
     }
   }
   else if(!tBuf && !had){ bodyEl.innerHTML = ''; }
