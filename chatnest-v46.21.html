@@ -481,15 +481,17 @@ html.bub-glass.ub-lt .pv-bubble.me,html.bub-glass.ab-lt .pv-bubble.peer{
 .msg .col.col-voice .bubble::before,.msg .col.col-voice .bubble::after{display:none!important}
 .voicebar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:40px;padding:0 14px;
   border-radius:999px;
-  background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.052) 58%,rgba(255,255,255,.078));
-  border:1px solid var(--glass-bd,var(--line));cursor:pointer;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(160deg,rgba(124,139,201,.17),rgba(124,139,201,.075) 58%,rgba(124,139,201,.115));
+  border:1px solid rgba(124,139,201,.30);
+  backdrop-filter:blur(12px) saturate(1.12);-webkit-backdrop-filter:blur(12px) saturate(1.12);
+  cursor:pointer;user-select:none;-webkit-user-select:none;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.18);
   transition:background .15s,transform .12s}
-.voicebar:active{background:rgba(255,255,255,.14);transform:scale(.988)}
+.voicebar:active{background:rgba(124,139,201,.26);transform:scale(.988)}
 .voicebar .vp{width:0;height:0;border-left:11px solid var(--accent);border-top:7px solid transparent;border-bottom:7px solid transparent;flex:none;transition:all .15s}
 .voicebar.playing .vp{width:11px;height:14px;border:none;border-left:4px solid var(--accent);border-right:4px solid var(--accent)}
 .voicebar .waves{flex:1;display:flex;align-items:center;justify-content:space-between;height:16px;min-width:0}
-.voicebar .waves i{display:block;width:2.5px;border-radius:2px;background:var(--accent);opacity:.55;transform-origin:center;flex:none}
+.voicebar .waves i{display:block;width:2.5px;border-radius:2px;background:var(--accent);opacity:.62;transform-origin:center;flex:none}
 .voicebar.playing .waves i{animation:wv .7s ease-in-out infinite alternate}
 .voicebar.playing .waves i:nth-child(2n){animation-delay:.18s}
 .voicebar.playing .waves i:nth-child(3n){animation-delay:.33s}
@@ -4489,8 +4491,9 @@ function mdInline(p){
 let curAudio=null, curBar=null, curSeq=0;
 const WAVE_H=[5,9,13,7,11,6,12,8,5];
 function makeVoiceBar(text){
-  /* v46.24 宽度铺开后 9 根太稀，铺成 27 根（9 个高度循环三遍），space-between 均分 */
-  const bars = WAVE_H.concat(WAVE_H, WAVE_H).map(h=>'<i style="height:'+h+'px"></i>').join('');
+  /* v46.24 宽度铺开后 9 根太稀，40 根循环 9 个高度，space-between 均分，密度才像声纹 */
+  const seq = Array.from({length:40}, (_, i) => WAVE_H[i % WAVE_H.length]);
+  const bars = seq.map(h=>'<i style="height:'+h+'px"></i>').join('');
   return '<div class="voicebar" data-text="'+esc(text)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">听我说</span></div>';
 }
 /* v40.45 语音缓存：文本→{url}，会话级内存缓存，重复播放不再请求后端、不重复扣语音服务积分，刷新后清空 */
