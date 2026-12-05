@@ -4175,9 +4175,13 @@ async function memSaveBasic(patch, ok){
 }
 function memEditNick(){
   const P=state.profile||{};
-  const v=prompt('你的昵称（TA 会这么叫你）', P.nickname||P.fullName||'');
+  let cur=String(P.nickname||P.fullName||'').trim();
+  if(!cur){ try{ cur=String(hdGet('a','')||''); }catch(e){} }
+  const v=prompt('你的昵称（TA 会这么叫你）', cur);
   if(v===null) return;
-  memSaveBasic({nickname:String(v).trim().slice(0,24)}, '称呼改好了');
+  const nv=String(v).trim().slice(0,24);
+  memSaveBasic({nickname:nv}, '称呼改好了');
+  try{ hdSet('a', nv); renderHome(); }catch(e){}   /* 主页那张卡也跟着改，不然两边叫法不一样 */
 }
 function memEditBirth(){
   const P=state.profile||{};
@@ -4272,7 +4276,8 @@ async function memRender(){
 
   /* v46.28 两本册子：我是我的档案，他是他的角色卡 */
   const P = state.profile || {};
-  const meNick = String(P.nickname || P.fullName || '').trim();
+  let meNick = String(P.nickname || P.fullName || '').trim();
+  if(!meNick){ try{ meNick = String(hdGet('a','')||'').trim(); }catch(e){} }   /* 主页「你的名字」兜底，两处别再各叫各的 */
   const meBday = String(P.birthday || '').trim();
   const meAvUrl = (state.avatars && state.avatars.me && state.avatars.me.url) || '';
   const C = A.card || {};
@@ -4304,7 +4309,7 @@ async function memRender(){
     + '<div class="mm-book">'
       + '<div class="mm-bk-h"><b>他是谁</b><span class="hit" data-edit="card">角色卡 ›</span></div>'
       + (cardEmpty
-          ? '<div class="mm-kv" data-edit="card"><b>　</b><span class="dim">这张卡还空着，点右上角去写：身份、性格、说话方式、你们的关系、不能碰的地方。</span></div>'
+          ? '<div class="mm-kv" data-edit="card" style="padding-top:12px"><span class="dim">这张卡还空着，点右上角去写：身份、性格、说话方式、你们的关系、不能碰的地方。</span></div>'
           : kvRow('身份', C.identity, 'card')
             + kvRow('性格', C.personality, 'card')
             + kvRow('说话', C.speech, 'card')
