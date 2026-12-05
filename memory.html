@@ -2860,6 +2860,11 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
   -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
   padding:2px 2px 4px;margin-left:-2px;margin-right:-2px;scrollbar-width:none}
 .mm-picks::-webkit-scrollbar{display:none}
+/* v46.20 滑切角色时整块内容轻轻滑进来，给手指一个方向感 */
+@keyframes mm-swap-r{from{opacity:.55;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes mm-swap-l{from{opacity:.55;transform:translateX(14px)}to{opacity:1;transform:none}}
+.mm-swap-r{animation:mm-swap-r .26s var(--ease)}
+.mm-swap-l{animation:mm-swap-l .26s var(--ease)}
 .mm-pick{flex:0 0 calc(50% - 5px);scroll-snap-align:start;
   display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:16px;text-align:left;
   background:var(--glass-fill);border:.5px solid var(--glass-bd);
@@ -4248,6 +4253,12 @@ async function memRender(){
     if(j===i) return;
     MEM.cur=ids[j];
     try{ localStorage.setItem('cn_mem_agent',MEM.cur); }catch(err){}
+    const box=document.getElementById('mmBody');
+    if(box){
+      box.classList.remove('mm-swap-l','mm-swap-r');
+      void box.offsetWidth;                       /* 强制重排，同一方向连滑也能重播 */
+      box.classList.add(dx<0?'mm-swap-l':'mm-swap-r');
+    }
     memRender();
   }, {passive:true});
 })();
