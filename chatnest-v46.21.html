@@ -4505,10 +4505,18 @@ function makeVoiceBar(text){
   /* v46.24 宽度铺开后 9 根太稀，40 根循环 9 个高度，space-between 均分，密度才像声纹 */
   const seq = Array.from({length:40}, (_, i) => WAVE_H[i % WAVE_H.length]);
   const bars = seq.map(h=>'<i style="height:'+h+'px"></i>').join('');
-  /* v46.25 语音转文字：文字本来就跟着 TTS 走，直接挂在胶囊下面当字幕，不用再调 ASR */
-  const t = String(text||'').trim();
+  /* v46.25 语音转文字：文字本来就跟着 TTS 走，直接挂在胶囊下面当字幕，不用再调 ASR。
+     字幕只给人读，markdown 的分隔线（---）和星号要洗掉，不然两行里有一行是「---」。 */
+  const raw = String(text||'').trim();
+  const t = raw.replace(/\r/g,'')
+    .split('\n')
+    .filter(l => !/^\s*([-*_]\s*){3,}$/.test(l))        /* --- / *** / ___ 独立成行的分隔线 */
+    .map(l => l.replace(/^\s*#{1,6}\s*/,'').replace(/\*\*/g,''))
+    .join('\n')
+    .replace(/\n{3,}/g,'\n\n')
+    .trim();
   return '<div class="vwrap">'
-    + '<div class="voicebar" data-text="'+esc(t)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">听我说</span></div>'
+    + '<div class="voicebar" data-text="'+esc(raw)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">听我说</span></div>'
     + (t ? '<div class="vtext">'+esc(t)+'</div>' : '')
     + '</div>';
 }
