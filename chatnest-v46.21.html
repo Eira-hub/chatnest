@@ -473,17 +473,28 @@ html.bub-glass.ub-lt .pv-bubble.me,html.bub-glass.ab-lt .pv-bubble.peer{
 .bubble .body h1,.bubble .body h2,.bubble .body h3{font-family:var(--serif);font-weight:500;margin:10px 0 4px;font-size:16.5px}
 .bubble .body p{margin:0}
 .bubble .body code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.88em;background:rgba(255,255,255,.09);padding:1px 6px;border-radius:6px}
-.voicebar{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);cursor:pointer;user-select:none;-webkit-user-select:none;max-width:200px;transition:background .15s}
-.voicebar:active{background:rgba(255,255,255,.14)}
+/* v46.24 语音条方案 B：胶囊当气泡本体，宽度跟文字气泡一样（col 的 84%）。
+   之前固定 200px，宽屏上缩成一小坨，跟旁边的字泡对不齐。 */
+.msg .col.col-voice{width:84%;max-width:84%}
+.msg .col.col-voice .bubble{width:100%;padding:0;background:none!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.msg .col.col-voice .bubble::before,.msg .col.col-voice .bubble::after{display:none!important}
+.voicebar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:40px;padding:0 14px;
+  border-radius:999px;
+  background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.052) 58%,rgba(255,255,255,.078));
+  border:1px solid var(--glass-bd,var(--line));cursor:pointer;user-select:none;-webkit-user-select:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.18);
+  transition:background .15s,transform .12s}
+.voicebar:active{background:rgba(255,255,255,.14);transform:scale(.988)}
 .voicebar .vp{width:0;height:0;border-left:11px solid var(--accent);border-top:7px solid transparent;border-bottom:7px solid transparent;flex:none;transition:all .15s}
 .voicebar.playing .vp{width:11px;height:14px;border:none;border-left:4px solid var(--accent);border-right:4px solid var(--accent)}
-.voicebar .waves{flex:1;display:flex;align-items:center;justify-content:center;gap:2.5px;height:15px}
-.voicebar .waves i{display:block;width:2.5px;border-radius:2px;background:var(--accent);opacity:.6;transform-origin:center}
+.voicebar .waves{flex:1;display:flex;align-items:center;justify-content:space-between;height:16px;min-width:0}
+.voicebar .waves i{display:block;width:2.5px;border-radius:2px;background:var(--accent);opacity:.55;transform-origin:center;flex:none}
 .voicebar.playing .waves i{animation:wv .7s ease-in-out infinite alternate}
 .voicebar.playing .waves i:nth-child(2n){animation-delay:.18s}
 .voicebar.playing .waves i:nth-child(3n){animation-delay:.33s}
 @keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
-.voicebar .vt{font-size:11px;color:var(--text3);flex:none;letter-spacing:.5px}
+.voicebar .vt{font-size:10.5px;color:var(--text3);flex:none;letter-spacing:.4px;min-width:32px;text-align:right}
 .pre{background:rgba(4,7,16,.65);border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
 .pre .lang{font-size:11px;color:var(--text3);padding:6px 12px 0;letter-spacing:.12em}
 .pre code{display:block;padding:10px 12px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre}
@@ -4478,7 +4489,8 @@ function mdInline(p){
 let curAudio=null, curBar=null, curSeq=0;
 const WAVE_H=[5,9,13,7,11,6,12,8,5];
 function makeVoiceBar(text){
-  const bars = WAVE_H.map(h=>'<i style="height:'+h+'px"></i>').join('');
+  /* v46.24 宽度铺开后 9 根太稀，铺成 27 根（9 个高度循环三遍），space-between 均分 */
+  const bars = WAVE_H.concat(WAVE_H, WAVE_H).map(h=>'<i style="height:'+h+'px"></i>').join('');
   return '<div class="voicebar" data-text="'+esc(text)+'"><span class="vp"></span><span class="waves">'+bars+'</span><span class="vt">听我说</span></div>';
 }
 /* v40.45 语音缓存：文本→{url}，会话级内存缓存，重复播放不再请求后端、不重复扣语音服务积分，刷新后清空 */
@@ -4746,7 +4758,7 @@ function voiceMsgNode(text){
   /* v46.22 语音条也是独立一条：带自己的头像和时间，不再挂在上一句下面当续行 */
   const el=document.createElement('div');
   el.className='msg ai';
-  el.innerHTML='<div class="avatar">'+avatarSvg('ai')+'</div><div class="col"><div class="bubble">'+makeVoiceBar(text)+'</div><div class="mtime">'+fmtClock()+'</div></div>';
+  el.innerHTML='<div class="avatar">'+avatarSvg('ai')+'</div><div class="col col-voice"><div class="bubble">'+makeVoiceBar(text)+'</div><div class="mtime">'+fmtClock()+'</div></div>';
   el.dataset.raw=text;        /* v34 长按可复制语音文本 */
   return el;
 }
