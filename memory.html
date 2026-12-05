@@ -4137,8 +4137,25 @@ async function memRender(){
   if(!MEM.cur || !agents.some(function(a){ return a.id===MEM.cur; }))
     MEM.cur = agents.some(function(a){ return a.id===saved; }) ? saved : agents[0].id;
   if(!MEM.stats[MEM.cur]){
+    /* v46.20 历史多时逐段取要十几秒：先把架子立出来，数字到了再换真的，别让人对着空屏等 */
     const nSS=(state.sessions||[]).filter(function(x){ return String(x.agent_id||'ji')===String(MEM.cur); }).length;
-    box.innerHTML='<div class="mm-load">正在翻阁楼… '+(nSS?nSS+' 段对话，一段段数':'')+'</div>';
+    const nm0=agentDisplayName(agentById(MEM.cur)||{})||'TA';
+    const sk=agents.map(function(a){
+      const av=agentAvatar(a);
+      return '<button class="mm-pick'+(a.id===MEM.cur?' on':'')+'" type="button" data-aid="'+esc(a.id)+'">'
+        +'<span class="mm-pick-av">'+(av?'<img src="'+av+'" alt="">':'<i></i>')+'</span>'
+        +'<span class="mm-pick-i"><span class="mm-pick-n">'+esc(agentDisplayName(a))+'</span>'
+        +'<span class="mm-pick-m">数着…</span></span></button>';
+    }).join('');
+    const skLayers=['书架','手稿','心潮','两本册子'].map(function(t,i){
+      return '<div class="mm-layer"><span class="mm-ico">'+[MEM_ICO.shelf,MEM_ICO.quill,MEM_ICO.heart,MEM_ICO.books][i]+'</span>'
+        +'<span class="mm-l-i"><span class="mm-l-t">'+t+'</span><span class="mm-l-s">等一下，正在数</span></span>'
+        +'<span class="mm-l-n">—</span></div>';
+    }).join('');
+    box.innerHTML='<div class="mm-picks">'+sk+'</div>'
+      +'<div class="mm-which">你翻的是 <b>'+esc(nm0)+'</b> 的阁楼 —— '+(nSS?nSS+' 段对话，':'')+'数字正在一段段数。</div>'
+      +'<div class="mm-card" style="margin-top:22px">'+skLayers+'</div>'
+      +'<div class="mm-foot">架子先立着，数字随后填。</div>';
   }
   await Promise.all(agents.map(function(a){ return memStats(a.id); }));
 
