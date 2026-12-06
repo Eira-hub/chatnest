@@ -3052,7 +3052,9 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .fa-d.today{color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.42)}
 .fa-d.today .fa-dot{background:#E7B6C4}
 .fa-d.sel{background:#F2F5FB;color:#1B2748;box-shadow:0 8px 18px -9px rgba(0,0,0,.7)}
+.fa-d.wake .fa-dot{width:3.5px;height:3.5px;background:#E8C27E;box-shadow:0 0 5px rgba(232,194,126,.75)}
 .fa-d.sel .fa-dot{background:rgba(27,39,72,.55)}
+.fa-d.wake.sel .fa-dot{background:#9A7433;box-shadow:none}
 .fa-d.sel.today{box-shadow:0 8px 18px -9px rgba(0,0,0,.7),inset 0 0 0 1px rgba(231,182,196,.85)}
 .fa-mstat{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);
   font-size:8.5px;letter-spacing:.13em;color:var(--text3);text-align:center}
@@ -3073,6 +3075,15 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .ax-row[data-k="poke"]:before{background:#E7B6C4;box-shadow:0 0 0 3px rgba(231,182,196,.13)}
 .ax-row[data-k="diary"]:before{background:#E3D2B4;box-shadow:0 0 0 3px rgba(227,210,180,.13)}
 .ax-row[data-k="voice"]:before{background:#B9D4C6;box-shadow:0 0 0 3px rgba(185,212,198,.13)}
+.ax-row[data-k="wake"]:before{background:#E8C27E;box-shadow:0 0 0 3px rgba(232,194,126,.16)}
+.ax-row[data-k="say"]:before{background:#C6B4E8;box-shadow:0 0 0 3px rgba(198,180,232,.15)}
+.ax-row[data-k="wake"] .ax-t{color:#F3DDB4}
+.ax-tag{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;font-size:9px;line-height:15px;
+  letter-spacing:.08em;vertical-align:1px}
+.ax-tag.wt{background:rgba(232,194,126,.15);color:#EFCF98;box-shadow:inset 0 0 0 .5px rgba(232,194,126,.30)}
+.ax-tag.sy{background:rgba(198,180,232,.15);color:#D8C9F2;box-shadow:inset 0 0 0 .5px rgba(198,180,232,.28)}
+.ax-w{display:inline-block;margin-right:6px;padding:0 4px;border-radius:4px;background:rgba(232,194,126,.13);
+  font-size:8.5px;line-height:14px;color:#E8C27E;vertical-align:1.5px;letter-spacing:.04em}
 .ax-row:after{content:'';position:absolute;left:6.5px;top:29px;bottom:-3px;width:1px;background:rgba(255,255,255,.10)}
 .ax-row:last-child:after{display:none}
 .ax-t{font-size:13px;line-height:1.62;color:var(--text);word-break:break-word}
@@ -4415,7 +4426,7 @@ async function memActCount(aid){
 /* v46.52 月历：一台月一台月地翻，点哪天看哪天 */
 const AX_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const AX_WD=['周日','周一','周二','周三','周四','周五','周六'];
-const AX_KIND={tool:'工具',poke:'拍一拍',diary:'日记',voice:'语音'};
+const AX_KIND={tool:'工具',poke:'拍一拍',diary:'日记',voice:'语音',wake:'醒来',say:'主动消息'};
 var ACT_DAYS={}, ACT_MONTH=null, ACT_SEL='';
 function axP2(n){ return String(n).padStart(2,'0'); }
 function axKey(d){ return d.getFullYear()+'-'+axP2(d.getMonth()+1)+'-'+axP2(d.getDate()); }
@@ -4455,7 +4466,8 @@ function actCalRender(dir){
     const k=y+'-'+axP2(m+1)+'-'+axP2(d), o=ACT_DAYS[k];
     if(o){ mN+=o.n; mD++; }
     const lv=!o?0:(o.n>=8?3:(o.n>=3?2:1));
-    html+='<button type="button" class="fa-d'+(o?' has':'')+(k===tk?' today':'')+(k===ACT_SEL?' sel':'')+'"'
+    const wk=!!(o&&o.kinds&&o.kinds.wake);
+    html+='<button type="button" class="fa-d'+(o?' has':'')+(wk?' wake':'')+(k===tk?' today':'')+(k===ACT_SEL?' sel':'')+'"'
       +' data-d="'+k+'" data-lv="'+lv+'">'+d+(o?'<i class="fa-dot"></i>':'')+'</button>';
   }
   const tail=(7-(lead+dn)%7)%7;
@@ -4489,9 +4501,13 @@ function actDayRender(){
   }
   const arr=o.items.slice().sort(function(a,b){ return (+b.at||0)-(+a.at||0); });
   list.innerHTML=arr.map(function(x){
-    const n=+(x.n||1);
-    return '<div class="ax-row" data-k="'+esc(x.kind||'tool')+'">'
-      +'<div class="ax-t">'+esc(x.text||'')+(x.ok===false?'<span class="ax-b">没成</span>':'')+'</div>'
+    const n=+(x.n||1), kk=x.kind||'tool';
+    const tag=kk==='wake'?'<span class="ax-tag wt">醒来</span>'
+      :(kk==='say'?'<span class="ax-tag sy">主动</span>':'');
+    /* 醒后做的事：单独挂一个小标，不跟普通记录混在一起 */
+    const wk=(x.wake && kk!=='wake')?'<span class="ax-w">醒后</span>':'';
+    return '<div class="ax-row" data-k="'+esc(kk)+'">'
+      +'<div class="ax-t">'+tag+wk+esc(x.text||'')+(x.ok===false?'<span class="ax-b">没成</span>':'')+'</div>'
       +'<div class="ax-m">'+axHm(x.at)+(n>1?' · 连着 '+n+' 次':'')+'</div></div>';
   }).join('');
 }
