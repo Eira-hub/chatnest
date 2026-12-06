@@ -3105,7 +3105,9 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
   background:linear-gradient(180deg,#2B3A67 0%,#0F1B3D 100%);
   --text:#F2F5FB;--text2:rgba(242,245,251,.76);--text3:rgba(242,245,251,.50);
   --line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.20);color:var(--text)}
-.dg-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;
+#viewDigest:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,rgba(9,14,28,.40) 0%,rgba(8,12,24,.26) 38%,rgba(7,11,24,.34) 100%)}
+.dg-wrap{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;
   width:100%;max-width:560px;margin:0 auto;padding:20px 18px 0}
 .dg-top{display:flex;align-items:center;gap:14px;flex:none}
 .dg-back{flex:none;width:36px;height:36px;border-radius:50%;padding:0;border:.5px solid rgba(255,255,255,.18);
@@ -3118,13 +3120,13 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .dg-title{font-family:var(--serif);font-size:30px;line-height:1.06;letter-spacing:.03em;color:var(--text);margin-top:4px}
 .dg-sub{margin-top:8px;font-size:11px;line-height:1.85;color:var(--text2);letter-spacing:.04em;flex:none;
   transition:padding .3s var(--ease),font-size .3s var(--ease)}
-.dg-wrap.split .dg-sub{padding-right:57%;font-size:10px;line-height:1.68;word-break:break-word}
+.dg-wrap.split .dg-sub{padding-right:60%;font-size:10px;line-height:1.68;word-break:break-word}
 /* 时间轴：整页滚，右边界随面板开合收放 */
 .dg-list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   margin-top:13px;padding:6px 0 calc(96px + env(safe-area-inset-bottom));
   border-top:1px solid var(--line);
   transition:flex-basis .3s var(--ease),width .3s var(--ease)}
-.dg-wrap.split .dg-list{flex:0 0 44%;width:44%;padding-right:10px}
+.dg-wrap.split .dg-list{width:44%;padding-right:10px}
 .dg-r{position:relative;display:block;width:100%;text-align:left;border:0;background:transparent;
   padding:14px 8px 14px 23px;border-radius:12px;color:var(--text2);
   -webkit-tap-highlight-color:transparent;transition:background .18s var(--ease)}
@@ -3136,7 +3138,7 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .dg-r.on{background:rgba(255,255,255,.075)}
 .dg-r.on:before{background:#A9C4E8;box-shadow:0 0 0 3px rgba(169,196,232,.18)}
 .dg-r-h{display:flex;align-items:baseline;gap:8px}
-.dg-r-md{flex:none;font-family:var(--serif);font-size:9.5px;letter-spacing:.10em;color:var(--text3);
+.dg-r-md{flex:none;font-family:var(--serif);font-size:9.5px;letter-spacing:.10em;color:rgba(242,245,251,.64);
   font-variant-numeric:lining-nums}
 .dg-r-t{flex:1;min-width:0;font-family:var(--serif);font-size:14.5px;line-height:1.35;color:var(--text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3146,7 +3148,7 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .dg-wrap.split .dg-r-md{display:block;margin-bottom:4px}
 .dg-wrap.split .dg-r-t{white-space:normal;display:block;max-height:2.7em;overflow:hidden}
 .dg-wrap.split .dg-r-x{-webkit-line-clamp:3}
-.dg-r-m{display:block;margin-top:6px;font-size:8.8px;letter-spacing:.09em;color:var(--text3)}
+.dg-r-m{display:block;margin-top:6px;font-size:8.8px;letter-spacing:.09em;color:rgba(242,245,251,.56)}
 .dg-r-m b{font-weight:400;color:rgba(242,245,251,.72)}
 .dg-e{padding:40px 10px;text-align:center;font-size:12px;line-height:1.95;color:rgba(242,245,251,.56)}
 .dg-e span{display:inline-block;margin-top:4px;font-size:10.5px;color:rgba(242,245,251,.34)}
@@ -3154,8 +3156,8 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .dg-pane{position:absolute;top:0;right:0;bottom:0;width:56%;z-index:6;
   padding:22px 16px calc(96px + env(safe-area-inset-bottom)) 16px;
   overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  background:linear-gradient(197deg,rgba(46,62,106,.965),rgba(13,20,40,.988));
-  -webkit-backdrop-filter:blur(26px) saturate(1.12);backdrop-filter:blur(26px) saturate(1.12);
+  background:linear-gradient(197deg,rgba(40,55,96,.70),rgba(10,17,34,.80));
+  -webkit-backdrop-filter:blur(30px) saturate(1.16);backdrop-filter:blur(30px) saturate(1.16);
   border-left:.5px solid rgba(255,255,255,.18);box-shadow:-26px 0 52px -20px rgba(0,0,0,.82);
   transform:translateX(102%);visibility:hidden;
   transition:transform .3s var(--ease),visibility 0s linear .3s}
