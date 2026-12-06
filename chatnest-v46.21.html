@@ -2990,6 +2990,42 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
   display:flex;align-items:center;justify-content:center;padding:0}
 .fv-x:active{background:rgba(255,255,255,.17)}
 .fv-e{padding:22px 6px 10px;text-align:center;font-size:12.5px;color:var(--text3);line-height:1.9}
+/* ═══ v46.51 足迹时间轴 ═══
+   记忆页是深底，sheet 挂在 body 上拿的是全局浅色变量，
+   所以这里自己钉一套深色玻璃：渐变底 + 模糊 + 顶部一道内高光。 */
+#actSheet{
+  background:linear-gradient(180deg,rgba(32,45,82,.90) 0%,rgba(12,18,36,.96) 100%);
+  backdrop-filter:blur(30px) saturate(1.2);-webkit-backdrop-filter:blur(30px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.14);border-bottom:0;
+  box-shadow:0 -22px 64px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.10);
+  --text:#F2F5FB;--text2:rgba(242,245,251,.76);--text3:rgba(242,245,251,.50);
+  --line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.20);
+  max-height:78vh;display:flex;flex-direction:column;overflow:hidden}
+#actSheet:before{content:'';position:absolute;left:-20%;top:-32%;width:140%;height:62%;
+  background:radial-gradient(closest-side,rgba(132,162,242,.17),transparent 72%);pointer-events:none}
+.ax-head{position:relative;z-index:1;padding:4px 0 13px;border-bottom:1px solid var(--line)}
+.ax-kick{font-size:9.5px;letter-spacing:.24em;color:var(--text3)}
+.ax-title{font-family:var(--serif);font-size:26px;letter-spacing:.15em;color:var(--text);margin-top:6px}
+.ax-sub{font-size:11px;color:var(--text3);margin-top:5px;letter-spacing:.02em}
+#axList{position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;padding:2px 0 8px;margin:0 -2px}
+.ax-day{display:flex;align-items:center;gap:10px;margin:16px 0 11px;
+  font-size:9.5px;letter-spacing:.18em;color:var(--text3);white-space:nowrap}
+.ax-day:first-child{margin-top:8px}
+.ax-day i{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.17),rgba(255,255,255,0))}
+.ax-row{position:relative;padding:0 0 15px 25px}
+.ax-row:before{content:'';position:absolute;left:3px;top:6px;width:7px;height:7px;border-radius:50%;
+  background:rgba(242,245,251,.50);box-shadow:0 0 0 3px rgba(242,245,251,.06)}
+.ax-row[data-k="poke"]:before{background:#E7B6C4;box-shadow:0 0 0 3px rgba(231,182,196,.13)}
+.ax-row[data-k="diary"]:before{background:#E3D2B4;box-shadow:0 0 0 3px rgba(227,210,180,.13)}
+.ax-row[data-k="voice"]:before{background:#B9D4C6;box-shadow:0 0 0 3px rgba(185,212,198,.13)}
+.ax-row:after{content:'';position:absolute;left:6.5px;top:16px;bottom:0;width:1px;background:rgba(255,255,255,.11)}
+.ax-row:last-child:after{display:none}
+.ax-t{font-size:13px;line-height:1.56;color:var(--text);word-break:break-word}
+.ax-m{margin-top:3px;font-size:10px;color:var(--text3);letter-spacing:.04em}
+.ax-b{display:inline-block;margin-left:7px;padding:0 5px;border-radius:5px;
+  background:rgba(255,255,255,.09);font-size:9px;line-height:15px;color:var(--text3);vertical-align:1px}
+.ax-e{padding:30px 8px 22px;text-align:center;font-size:12.5px;color:var(--text3);line-height:1.95}
 #mmUsageMore[hidden]{display:none!important}
 #mmUsageMore{margin-top:10px}
 /* ═══ v46.47 摘要层：压缩写下的东西 ═══
@@ -3893,6 +3929,18 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
   <button class="set-btn" id="fvClose" style="margin-top:6px">关闭</button>
 </div>
 
+<!-- v46.51 足迹：他做过的事，按天排成一条时间轴 -->
+<div class="sheet" id="actSheet">
+  <div class="grip"></div>
+  <div class="ax-head">
+    <div class="ax-kick">FOOTPRINTS<i style="font-style:normal;opacity:.45;margin:0 5px">/</i>01</div>
+    <div class="ax-title">足迹</div>
+    <div class="ax-sub" id="axSub">你不在的时候，他做过什么</div>
+  </div>
+  <div id="axList"></div>
+  <button class="set-btn" id="axClose" style="margin-top:10px;flex:none">关闭</button>
+</div>
+
 <!-- v45.74 修改记忆 -->
 <div class="sheet" id="memSheet">
   <div class="grip"></div>
@@ -4271,6 +4319,72 @@ async function openDigest(){
 }
 
 /* v46.48 日记是全局的（不分角色），只数条数，不拉正文 */
+/* ═════════ v46.51 足迹：他做过的事 ═════════ */
+const MEM_ACT = window.MEM_ACT = {};   /* aid -> {count, items, t} */
+async function memActCount(aid){
+  const c=MEM_ACT[aid];
+  if(c && Date.now()-(c.t||0) < 30000) return c.count;
+  try{
+    const r=await api('/api/acts?agent_id='+encodeURIComponent(aid)+'&limit=200');
+    MEM_ACT[aid]={count:r.count||0, items:r.items||[], t:Date.now()};
+    return r.count||0;
+  }catch(e){ return null; }
+}
+function axDayKey(ts){
+  const d=new Date(+ts||0);
+  return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+}
+function axDayLabel(ts){
+  const d=new Date(+ts||0), n=new Date();
+  const p=function(x){ return String(x).padStart(2,'0'); };
+  const md=p(d.getMonth()+1)+'-'+p(d.getDate());
+  const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+  const b=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+  const diff=Math.round((b-a)/86400000);
+  if(diff===0) return '今天 · '+md;
+  if(diff===1) return '昨天 · '+md;
+  if(diff>1 && diff<7) return diff+' 天前 · '+md;
+  return md;
+}
+async function openActs(){
+  const aid=(window.MEM && MEM.cur) || state.homeAgent || 'ji';
+  const list=document.getElementById('axList');
+  const sub=document.getElementById('axSub');
+  if(list) list.innerHTML='<div class="ax-e">正在翻脚印…</div>';
+  if(sub) sub.textContent='你不在的时候，他做过什么';
+  openSheet('actSheet');
+  let r=null;
+  try{ r=await api('/api/acts?agent_id='+encodeURIComponent(aid)+'&limit=300'); }
+  catch(e){
+    if(list) list.innerHTML='<div class="ax-e">没读出来，等一下再试。</div>';
+    return;
+  }
+  const items=(r&&r.items)||[];
+  MEM_ACT[aid]={count:items.length, items:items, t:Date.now()};
+  if(sub) sub.textContent = items.length ? ('一共 '+items.length+' 件事，按天排着') : '你不在的时候，他做过什么';
+  if(!list) return;
+  if(!items.length){
+    list.innerHTML='<div class="ax-e">还没有脚印。<br>他调用工具、拍你一下、写日记，都会落在这里。</div>';
+    return;
+  }
+  let html='', last='';
+  items.forEach(function(x){
+    const day=axDayKey(x.at);
+    if(day!==last){ html+='<div class="ax-day">'+axDayLabel(x.at)+'<i></i></div>'; last=day; }
+    const d=new Date(+x.at||0);
+    const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    const n=+(x.n||1);
+    html+='<div class="ax-row" data-k="'+esc(x.kind||'tool')+'">'
+      +'<div class="ax-t">'+esc(x.text||'')+(x.ok===false?'<span class="ax-b">没成</span>':'')+'</div>'
+      +'<div class="ax-m">'+hm+(n>1?' · 连着 '+n+' 次':'')+'</div></div>';
+  });
+  list.innerHTML=html;
+}
+(function(){
+  const cl=document.getElementById('axClose');
+  if(cl) cl.addEventListener('click', closeSheets);
+})();
+
 /* v46.49 收藏：按角色分本，一次拿全量，数一下就是条数 */
 var MEM_FAV = window.MEM_FAV = {};   /* aid -> {count, items, t}；挂 window：主页那边也要读 */
 async function memFavCount(aid){
@@ -4658,6 +4772,13 @@ async function memRender(){
       +'<div class="mm-foot">数字来自上游返回的 usage：输入拆成命中缓存（复用，便宜）和没命中（新算），输出单独记。带工具的轮次算到对应 MCP 名下。语音没有 usage，按字数折，标了「≈」。</div>'
     +'</div>';
 
+  /* v46.51 足迹条数：和摘要一样晚一拍，回来只改右边那个数字 */
+  memActCount(id).then(function(an){
+    if(an==null) return;
+    const cell=box.querySelector('.mm-layer[data-layer="foot"] .mm-l-n');
+    if(cell) cell.textContent = an ? an+' 条' : '—';
+  });
+
   /* v46.49 收藏条数晚一拍：接口按角色分本，回来只改那一格 */
   memFavCount(id).then(function(fn){
     if(fn==null) return;
@@ -4773,6 +4894,7 @@ if(!window.__mmRelTick){
     if(e.target.closest('[data-layer]')){
       const _lay=e.target.closest('[data-layer]').getAttribute('data-layer');
       if(_lay==='memo') return openDigest();
+      if(_lay==='foot') return openActs();
       toast('这一层还没接上，先把架子立起来',1800);
     }
   });
@@ -6683,7 +6805,7 @@ function renderModelLabel(){
 }
 function openSheet(id){
   /* v45.74.1 一层一层来：开新面板先把别的收掉，避免两个 sheet 叠着互相压住 */
-  ['modelSheet','settingsSheet','ctxSheet','memSheet','mcpSheet','mcpEditSheet','gameSheet','chatInfoSheet','ciSearchSheet','digestSheet','favSheet']
+  ['modelSheet','settingsSheet','ctxSheet','memSheet','mcpSheet','mcpEditSheet','gameSheet','chatInfoSheet','ciSearchSheet','digestSheet','favSheet','actSheet']
     .forEach(function(k){ var e=document.getElementById(k); if(e && k!==id) e.classList.remove('on'); });
   $(id).classList.add('on'); $('scrim').classList.add('on');
 }
@@ -6693,6 +6815,7 @@ function closeSheets(){
   $('gameSheet').classList.remove('on');   /* v38.9 一起玩列表也归口统一关闭 */
   var _dg=document.getElementById('digestSheet'); if(_dg) _dg.classList.remove('on');   /* v46.47 */
   var _fv=document.getElementById('favSheet'); if(_fv) _fv.classList.remove('on');   /* v46.49 */
+  var _ac=document.getElementById('actSheet'); if(_ac) _ac.classList.remove('on');   /* v46.51 */
   var _ci=document.getElementById('chatInfoSheet'); if(_ci) _ci.classList.remove('on');   /* v40.31 */
   var _cs=document.getElementById('ciSearchSheet'); if(_cs) _cs.classList.remove('on');
   /* v45.74.1 漏了这两个：memSheet 一开就永远关不掉，整页被它和 scrim 反复遮住 */
