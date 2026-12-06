@@ -3105,8 +3105,11 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
   background:linear-gradient(180deg,#2B3A67 0%,#0F1B3D 100%);
   --text:#F2F5FB;--text2:rgba(242,245,251,.76);--text3:rgba(242,245,251,.50);
   --line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.20);color:var(--text)}
-#viewDigest:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
-  background:linear-gradient(180deg,rgba(9,14,28,.40) 0%,rgba(8,12,24,.26) 38%,rgba(7,11,24,.34) 100%)}
+#viewDigest:before{content:'';position:absolute;top:0;left:0;bottom:0;right:0;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,rgba(9,14,28,.40) 0%,rgba(8,12,24,.26) 38%,rgba(7,11,24,.34) 100%);
+  transition:right .3s var(--ease)}
+/* 分屏时这块纱退出右半边：面板底下要透出真图，不是被压暗的图 */
+#viewDigest.split:before{right:56%}
 .dg-wrap{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;
   width:100%;max-width:560px;margin:0 auto;padding:20px 18px 0}
 .dg-top{display:flex;align-items:center;gap:14px;flex:none}
@@ -3152,13 +3155,22 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .dg-r-m b{font-weight:400;color:rgba(242,245,251,.72)}
 .dg-e{padding:40px 10px;text-align:center;font-size:12px;line-height:1.95;color:rgba(242,245,251,.56)}
 .dg-e span{display:inline-block;margin-top:4px;font-size:10.5px;color:rgba(242,245,251,.34)}
-/* 右边那半屏：从右边缘推出来，盖不住左边时间轴 */
+/* 右边那半屏：从右边缘推出来，盖不住左边时间轴。
+   玻璃配方：白高光两层 + 中性墨色垫底（不能用深蓝，一叠就把背后的图染蓝），
+   blur 只给 8px——再大就把树影磨成一块色，看着像板子；brightness 提一点把暗壁纸拉起来。 */
 .dg-pane{position:absolute;top:0;right:0;bottom:0;width:56%;z-index:6;
   padding:22px 16px calc(96px + env(safe-area-inset-bottom)) 16px;
   overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  background:linear-gradient(197deg,rgba(40,55,96,.70),rgba(10,17,34,.80));
-  -webkit-backdrop-filter:blur(30px) saturate(1.16);backdrop-filter:blur(30px) saturate(1.16);
-  border-left:.5px solid rgba(255,255,255,.18);box-shadow:-26px 0 52px -20px rgba(0,0,0,.82);
+  background:
+    radial-gradient(120% 55% at 0% 0%,rgba(255,255,255,.15),transparent 62%),
+    radial-gradient(90% 45% at 100% 100%,rgba(176,200,255,.11),transparent 70%),
+    linear-gradient(158deg,rgba(255,255,255,.10),rgba(255,255,255,.035) 46%,rgba(255,255,255,.06)),
+    linear-gradient(180deg,rgba(14,16,22,.32),rgba(6,8,12,.44));
+  -webkit-backdrop-filter:blur(8px) saturate(1.45) brightness(1.12) contrast(1.04);
+  backdrop-filter:blur(8px) saturate(1.45) brightness(1.12) contrast(1.04);
+  border-left:.5px solid rgba(255,255,255,.22);
+  box-shadow:-16px 0 34px -20px rgba(0,0,0,.60),inset .5px 0 0 rgba(255,255,255,.20);
+  text-shadow:0 1px 14px rgba(0,0,0,.55);
   transform:translateX(102%);visibility:hidden;
   transition:transform .3s var(--ease),visibility 0s linear .3s}
 .dg-pane.on{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s}
@@ -4508,6 +4520,10 @@ function dgRail(){
       +'</button>';
   }).join('');
 }
+function dgSplit(on){
+  const w=document.getElementById('dgWrap'); if(w) w.classList.toggle('split', !!on);
+  const v=document.getElementById('viewDigest'); if(v) v.classList.toggle('split', !!on);
+}
 function dgOpen(i){
   const pane=document.getElementById('dgPane'); if(!pane) return;
   const x=DG_ITEMS[i]; if(!x) return;
@@ -4526,14 +4542,14 @@ function dgOpen(i){
     +'</div>';
   pane.scrollTop=0;
   pane.classList.add('on');
-  const w=document.getElementById('dgWrap'); if(w) w.classList.add('split');
+  dgSplit(true);
 }
 /* 收起右半屏，时间轴回到全宽；再点返回才是退出这一页 */
 function dgShut(){
   DG_SEL=-1;
   const pane=document.getElementById('dgPane');
   if(pane){ pane.classList.remove('on'); pane.innerHTML=''; }
-  const w=document.getElementById('dgWrap'); if(w) w.classList.remove('split');
+  dgSplit(false);
   const list=document.getElementById('dgList');
   if(list){
     const on=list.querySelector('.dg-r.on'); if(on) on.classList.remove('on');
@@ -4559,7 +4575,7 @@ async function openDigest(){
   if(demo) DG_ITEMS=DG_DEMO.slice();
   DG_SEL=-1;
   const pane=document.getElementById('dgPane'); if(pane){ pane.classList.remove('on'); pane.innerHTML=''; }
-  const w=document.getElementById('dgWrap'); if(w) w.classList.remove('split');
+  dgSplit(false);
   const total=DG_ITEMS.reduce(function(a,x){ return a+dgCount(x); },0);
   if(sub) sub.textContent = DG_ITEMS.length
     ? (DG_ITEMS.length+' 份 · 一共压进去 '+total+' 条'+(demo?' · 示例版式':''))
