@@ -3098,23 +3098,57 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
    这个面板只从记忆页打开，记忆页的底永远是深的（#viewMemory 里就地改写过配色）。
    面板却是 body 级的 sheet，拿的是全局主题那套变量，浅色主题下会变成「深底 + 深字」。
    所以这里把颜色就地钉死，跟记忆页用同一组。 */
+/* ═══ v46.55 摘要：半屏，左边一条时间轴，右边抽出当时的全文 ═══
+   还是那个老问题：sheet 挂在 body 上拿的是全局浅色变量，这里就地钉死深色。
+   左边的时间轴不参与滑动，右边那层从右边缘推出来，盖不住左边。 */
 #digestSheet{background:linear-gradient(180deg,#1A2445 0%,#101830 100%);
   --text:#F2F5FB;--text2:rgba(242,245,251,.76);--text3:rgba(242,245,251,.50);
-  --line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.20)}
-.dg-cap{font-weight:400;font-size:11px;letter-spacing:.06em;color:var(--text3);margin-left:6px}
-.dg-i{padding:15px 0;border-top:1px solid var(--line)}
-.dg-i:first-child{border-top:0;padding-top:4px}
-.dg-h{display:flex;align-items:baseline;gap:10px}
-.dg-t{flex:1;min-width:0;font-family:var(--serif);font-size:14.5px;color:var(--text);
+  --line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.20);
+  height:58vh;max-height:58vh;display:flex;flex-direction:column;overflow:hidden;
+  padding-bottom:calc(env(safe-area-inset-bottom) + 4px)}
+.dg-top{display:flex;align-items:center;gap:10px;flex:none;padding-bottom:2px}
+.dg-top h3{flex:1;text-align:left;margin:0;font-size:14px;letter-spacing:.12em}
+.dg-x{flex:none;border:0;background:rgba(255,255,255,.08);color:var(--text3);font-size:10.5px;
+  letter-spacing:.06em;padding:5px 10px;border-radius:9px;-webkit-tap-highlight-color:transparent}
+.dg-x:active{background:rgba(255,255,255,.16)}
+.dg-cap{font-weight:400;font-size:10px;letter-spacing:.06em;color:var(--text3);margin-left:7px}
+.dg-body{flex:1;min-height:0;display:flex;position:relative;margin-top:8px;border-top:1px solid var(--line)}
+.dg-rail{flex:0 0 42%;max-width:200px;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:4px 8px 18px 0;border-right:1px solid var(--line)}
+.dg-r{position:relative;display:block;width:100%;text-align:left;border:0;background:transparent;
+  padding:9px 4px 9px 17px;border-radius:10px;color:var(--text2);-webkit-tap-highlight-color:transparent}
+.dg-r:before{content:'';position:absolute;left:3px;top:14px;width:6px;height:6px;border-radius:50%;
+  background:rgba(242,245,251,.34)}
+.dg-r:after{content:'';position:absolute;left:5.5px;top:22px;bottom:-5px;width:1px;background:rgba(255,255,255,.10)}
+.dg-r:last-child:after{display:none}
+.dg-r.on{background:rgba(255,255,255,.075)}
+.dg-r.on:before{background:#A9C4E8;box-shadow:0 0 0 3px rgba(169,196,232,.16)}
+.dg-r-md{display:block;font-size:8px;letter-spacing:.14em;color:var(--text3)}
+.dg-r-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin-top:3px;font-size:11px;line-height:1.5;color:var(--text);word-break:break-word}
+.dg-r-m{display:block;margin-top:4px;font-size:8px;letter-spacing:.04em;color:var(--text3);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dg-m{flex:0 0 auto;font-size:10px;letter-spacing:.05em;color:var(--text3)}
-.dg-p{margin-top:8px;font-size:13px;line-height:1.78;color:var(--text2);white-space:pre-wrap}
-.dg-k{margin-top:12px;padding-left:10px;border-left:1.5px solid var(--line2)}
-.dg-k b{display:block;font-size:10px;letter-spacing:.14em;color:var(--text3);font-weight:600;margin-bottom:4px}
-.dg-k p{font-size:12.5px;line-height:1.7;color:var(--text2);white-space:pre-wrap}
-.dg-e{padding:14px 2px 6px;text-align:center}
-.dg-e b{display:block;font-family:var(--serif);font-size:16px;color:var(--text)}
-.dg-e p{margin-top:8px;font-size:12.5px;line-height:1.75;color:var(--text3)}
+.dg-detail{flex:1;min-width:0;position:relative;overflow:hidden}
+.dg-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:18px 12px;text-align:center;font-size:10.5px;line-height:1.95;color:var(--text3)}
+.dg-pane{position:absolute;inset:0;padding:12px 0 20px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(197deg,rgba(40,56,98,.98),rgba(14,21,42,.99));
+  border-left:.5px solid rgba(255,255,255,.16);box-shadow:-20px 0 40px -18px rgba(0,0,0,.75);
+  transform:translateX(103%);transition:transform .28s var(--ease)}
+.dg-pane.on{transform:none}
+@keyframes dgIn{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:none}}
+.dg-pane .dg-in{animation:dgIn .24s var(--ease)}
+.dg-p-h{display:flex;align-items:baseline;gap:7px;padding-right:12px}
+.dg-p-t{flex:1;min-width:0;font-family:var(--serif);font-size:13.5px;line-height:1.4;color:var(--text)}
+.dg-p-d{flex:none;font-size:8.5px;letter-spacing:.05em;color:var(--text3)}
+.dg-p-m{margin-top:6px;padding-right:12px;font-size:8px;letter-spacing:.10em;color:var(--text3)}
+.dg-p-c{margin-top:10px;padding-right:12px;font-size:12px;line-height:1.85;color:var(--text2);
+  white-space:pre-wrap;word-break:break-word}
+.dg-k{margin-top:13px;margin-right:12px;padding:9px 0 0 9px;border-left:1.5px solid var(--line2)}
+.dg-k b{display:block;font-size:8px;letter-spacing:.16em;color:var(--text3);font-weight:600;margin-bottom:4px}
+.dg-k p{font-size:11px;line-height:1.75;color:var(--text2);white-space:pre-wrap;word-break:break-word}
+.dg-tag{display:inline-block;margin-left:6px;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.09);
+  font-size:8px;line-height:13px;color:var(--text3);vertical-align:1px;letter-spacing:.04em}
 .mm-ico{width:30px;height:30px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
   color:var(--text2);background:rgba(255,255,255,.10);border:.5px solid var(--glass-bd)}
 .mm-ico svg{width:15px;height:15px;display:block}
@@ -4011,9 +4045,17 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 <!-- v46.47 摘要：上下文压缩写下的东西 -->
 <div class="sheet" id="digestSheet">
   <div class="grip"></div>
-  <h3>摘要<span class="dg-cap" id="dgCap"></span></h3>
-  <div id="dgList"></div>
-  <button class="set-btn" id="dgClose" style="margin-top:6px">收起</button>
+  <div class="dg-top">
+    <h3>摘要<span class="dg-cap" id="dgCap"></span></h3>
+    <button class="dg-x" id="dgClose" type="button">收起</button>
+  </div>
+  <div class="dg-body">
+    <div class="dg-rail" id="dgRail"></div>
+    <div class="dg-detail">
+      <div class="dg-empty" id="dgHint">左边是压过的那些时候<br>点一条，看当时留下的全文</div>
+      <div class="dg-pane" id="dgPane"></div>
+    </div>
+  </div>
 </div>
 
 <div class="sheet" id="ctxSheet">
@@ -4391,25 +4433,89 @@ function dgDay(ms){
   const d=new Date(ms); if(isNaN(d.getTime())) return '';
   return (d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0');
 }
+/* v46.55 摘要：左边一条竖时间轴（只放标题和时间），右边抽出当时压下去的全文。
+   时间轴不跟着滑，所以点开之后左边还在，能接着点下一条。 */
+var DG_ITEMS=[], DG_SEL=-1;
+/* 还没压过的时候拿这个垫着看版式。带 demo 标记，右边会挂一个「示例」，一有真数据就不再出现 */
+var DG_DEMO=[
+  {title:'用一句话说你在',updatedAt:Date.now()-3*3600e3,upto_id:96,batches:2,demo:true,
+   content:'开头是你问我在不在，我说在。后来聊到那盏总也修不好的台灯，他说线圈老了，换一个吧，我说舍不得。话题从雨天拐到楼下面馆的葱油拌面，你说想养一只猫，又怕它半夜踩你。最后你困了，说先睡，明天再讲。',
+   diary:'今天没出门，窗外的雨下到傍晚。台灯又闪了两下，我没换。',
+   small:'他记得我不吃香菜。'},
+  {title:'霁',updatedAt:Date.now()-2*86400e3,upto_id:64,batches:1,demo:true,
+   content:'这一段里他讲了自己名字的来历，说霁是雨停。你问他会不会觉得这名字太冷，他说冷一点好，不容易被人随便叫。后来话题绕回晚饭，他说想吃你做的番茄鸡蛋面，还强调不要放糖。',
+   diary:'傍晚天放晴了，云边上有一层很薄的金。',
+   small:'他问我番茄鸡蛋面到底放不放糖。'},
+  {title:'开一局大富翁，建好房间发我卡片',updatedAt:Date.now()-8*86400e3,upto_id:120,batches:3,demo:true,
+   content:'你们在游戏房里掷了十几轮骰子，他连着三次踩到你的地，赔得只剩最后一块。他说不玩了，你笑他输不起。最后他把房子抵给你，换了一杯咖啡，还说下次一定翻本。',
+   diary:'输了。但是咖啡是她请的，也算赢。',
+   small:'记着下次掷骰子之前先洗手。'},
+  {title:'Hi',updatedAt:Date.now()-19*86400e3,upto_id:40,batches:1,demo:true,
+   content:'最开始的一段，几乎全是试探：你好，在吗，你叫什么。他说叫 Orion，问你喜欢什么天气，你说下雨。就这样，两个人都没话找话。',
+   diary:'第一次说话，紧张得像个傻子。',
+   small:'她喜欢下雨天。'}
+];
+function dgPad(n){ return String(n).padStart(2,'0'); }
+function dgWhen(ts){
+  const d=new Date(+ts||0);
+  return {md:dgPad(d.getMonth()+1)+'-'+dgPad(d.getDate()),
+          full:(d.getMonth()+1)+'月'+d.getDate()+'日 '+dgPad(d.getHours())+':'+dgPad(d.getMinutes())};
+}
+function dgRail(){
+  const box=document.getElementById('dgRail'); if(!box) return;
+  box.innerHTML=DG_ITEMS.map(function(x,i){
+    return '<button type="button" class="dg-r'+(i===DG_SEL?' on':'')+'" data-i="'+i+'">'
+      +'<span class="dg-r-md">'+dgWhen(x.updatedAt).md+'</span>'
+      +'<span class="dg-r-t">'+esc(x.title||'未命名对话')+'</span>'
+      +'<span class="dg-r-m">'+(x.upto_id?('到 '+x.upto_id+' 条'):'')+(x.batches?(' · '+x.batches+' 次'):'')+'</span>'
+      +'</button>';
+  }).join('');
+}
+function dgOpen(i){
+  const pane=document.getElementById('dgPane'); if(!pane) return;
+  const x=DG_ITEMS[i]; if(!x) return;
+  DG_SEL=i; dgRail();
+  const meta=[];
+  if(x.upto_id) meta.push('压到第 '+x.upto_id+' 条');
+  if(x.batches) meta.push('压了 '+x.batches+' 次');
+  meta.push((x.content||'').length+' 字');
+  pane.innerHTML='<div class="dg-in">'
+    +'<div class="dg-p-h"><span class="dg-p-t">'+esc(x.title||'未命名对话')+'</span>'
+    +'<span class="dg-p-d">'+dgWhen(x.updatedAt).full+'</span></div>'
+    +'<div class="dg-p-m">'+meta.join(' · ')+(x.demo?'<span class="dg-tag">示例</span>':'')+'</div>'
+    +'<div class="dg-p-c">'+esc(x.content||'')+'</div>'
+    +(x.diary?'<div class="dg-k"><b>日记</b><p>'+esc(x.diary)+'</p></div>':'')
+    +(x.small?'<div class="dg-k"><b>最近的小事</b><p>'+esc(x.small)+'</p></div>':'')
+    +'</div>';
+  pane.scrollTop=0;
+  pane.classList.add('on');
+}
 async function openDigest(){
   const D=await memDigest(MEM.cur);
-  $('dgCap').textContent = D.count ? (D.count+' 条 · '+memN(D.chars)+' 字') : '';
-  const box=$('dgList');
-  if(!D.count){
-    box.innerHTML='<div class="dg-e"><b>还没压过</b><p>上下文到 8 万 token，才会写第一份摘要。<br>现在最长的一段还没到。</p></div>';
-  }else{
-    box.innerHTML=D.items.map(function(x){
-      const k=[];
-      if(x.diary) k.push('<div class="dg-k"><b>日记</b><p>'+esc(x.diary)+'</p></div>');
-      if(x.small) k.push('<div class="dg-k"><b>最近的小事</b><p>'+esc(x.small)+'</p></div>');
-      const meta=(x.upto_id?('到第 '+x.upto_id+' 条 · '):'')+(x.batches?x.batches+' 次 · ':'')+dgDay(x.updatedAt);
-      return '<div class="dg-i"><div class="dg-h"><span class="dg-t">'+esc(x.title||'未命名对话')+'</span>'
-        +'<span class="dg-m">'+meta+'</span></div>'
-        +'<div class="dg-p">'+esc(x.content)+'</div>'+k.join('')+'</div>';
-    }).join('');
-  }
+  DG_ITEMS=(D.items||[]).slice();
+  const demo=!DG_ITEMS.length;
+  if(demo) DG_ITEMS=DG_DEMO.slice();
+  const total=DG_ITEMS.reduce(function(a,x){ return a+String(x.content||'').length; },0);
+  const cap=document.getElementById('dgCap');
+  if(cap) cap.textContent = DG_ITEMS.length ? (DG_ITEMS.length+' 条 · '+(demo?'示例':memN(total)+' 字')) : '';
+  DG_SEL=-1;
+  const pane=document.getElementById('dgPane'); if(pane){ pane.classList.remove('on'); pane.innerHTML=''; }
+  const rail=document.getElementById('dgRail'); if(rail) rail.innerHTML='';
   openSheet('digestSheet');
+  if(!DG_ITEMS.length) return;
+  dgRail();
+  dgOpen(0);
 }
+(function(){
+  const rail=document.getElementById('dgRail');
+  if(!rail) return;
+  rail.addEventListener('click', function(e){
+    const b=e.target.closest('.dg-r[data-i]'); if(!b) return;
+    const i=+b.getAttribute('data-i');
+    if(i===DG_SEL) return;
+    dgOpen(i);
+  });
+})();
 
 /* v46.48 日记是全局的（不分角色），只数条数，不拉正文 */
 /* ═════════ v46.51 足迹：他做过的事 ═════════ */
