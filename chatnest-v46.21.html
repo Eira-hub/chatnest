@@ -5000,6 +5000,14 @@ async function openUsage(){
     if(list) list.innerHTML='<div class="us-e">没读出来，等一下再试。</div>';
     return;
   }
+  /* 按天账本是 r64 才有的：头一次进来，日历是空的但账本里有总量。
+     让后端按「当时的对话量」把老账摊回每一天，摊完再读一次。 */
+  if(!r || !r.days || !Object.keys(r.days).length){
+    try{
+      await api('/api/usage/backfill?agent_id='+encodeURIComponent(aid), {method:'POST', body:{}});
+      r=await api('/api/usage/days?agent_id='+encodeURIComponent(aid)+'&days=210');
+    }catch(e){}
+  }
   US_DAYS=(r&&r.days&&typeof r.days==='object')? r.days : {};
   const keys=Object.keys(US_DAYS).sort();
   const tk=usKey(new Date());
