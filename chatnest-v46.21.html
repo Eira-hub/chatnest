@@ -3098,57 +3098,84 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
    这个面板只从记忆页打开，记忆页的底永远是深的（#viewMemory 里就地改写过配色）。
    面板却是 body 级的 sheet，拿的是全局主题那套变量，浅色主题下会变成「深底 + 深字」。
    所以这里把颜色就地钉死，跟记忆页用同一组。 */
-/* ═══ v46.55 摘要：半屏，左边一条时间轴，右边抽出当时的全文 ═══
-   还是那个老问题：sheet 挂在 body 上拿的是全局浅色变量，这里就地钉死深色。
-   左边的时间轴不参与滑动，右边那层从右边缘推出来，盖不住左边。 */
-#digestSheet{background:linear-gradient(180deg,#1A2445 0%,#101830 100%);
+/* ═══ v46.56 摘要：全屏子页，一条竖时间轴；点一条，从右边抽出半屏 ═══
+   跟足迹是同级的两间屋：整页铺满、左上返回、底栏留着。
+   时间轴是全宽的，点开某一条才收窄到左边 44%，右边 56% 抽出来，左栏一直看得见。 */
+#viewDigest{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#2B3A67 0%,#0F1B3D 100%);
   --text:#F2F5FB;--text2:rgba(242,245,251,.76);--text3:rgba(242,245,251,.50);
-  --line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.20);
-  height:58vh;max-height:58vh;display:flex;flex-direction:column;overflow:hidden;
-  padding-bottom:calc(env(safe-area-inset-bottom) + 4px)}
-.dg-top{display:flex;align-items:center;gap:10px;flex:none;padding-bottom:2px}
-.dg-top h3{flex:1;text-align:left;margin:0;font-size:14px;letter-spacing:.12em}
-.dg-x{flex:none;border:0;background:rgba(255,255,255,.08);color:var(--text3);font-size:10.5px;
-  letter-spacing:.06em;padding:5px 10px;border-radius:9px;-webkit-tap-highlight-color:transparent}
-.dg-x:active{background:rgba(255,255,255,.16)}
-.dg-cap{font-weight:400;font-size:10px;letter-spacing:.06em;color:var(--text3);margin-left:7px}
-.dg-body{flex:1;min-height:0;display:flex;position:relative;margin-top:8px;border-top:1px solid var(--line)}
-.dg-rail{flex:0 0 42%;max-width:200px;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:4px 8px 18px 0;border-right:1px solid var(--line)}
+  --line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.20);color:var(--text)}
+.dg-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;
+  width:100%;max-width:560px;margin:0 auto;padding:20px 18px 0}
+.dg-top{display:flex;align-items:center;gap:14px;flex:none}
+.dg-back{flex:none;width:36px;height:36px;border-radius:50%;padding:0;border:.5px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.075);color:var(--text2);display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent}
+.dg-back:active{background:rgba(255,255,255,.16)}
+.dg-back svg{width:17px;height:17px;display:block}
+.dg-head{flex:1;min-width:0}
+.dg-kick{font-family:var(--serif);font-size:8.5px;letter-spacing:.30em;color:var(--text3)}
+.dg-title{font-family:var(--serif);font-size:30px;line-height:1.06;letter-spacing:.03em;color:var(--text);margin-top:4px}
+.dg-sub{margin-top:8px;font-size:11px;line-height:1.85;color:var(--text2);letter-spacing:.04em;flex:none;
+  transition:padding .3s var(--ease),font-size .3s var(--ease)}
+.dg-wrap.split .dg-sub{padding-right:57%;font-size:10px;line-height:1.68;word-break:break-word}
+/* 时间轴：整页滚，右边界随面板开合收放 */
+.dg-list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  margin-top:13px;padding:6px 0 calc(96px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+  transition:flex-basis .3s var(--ease),width .3s var(--ease)}
+.dg-wrap.split .dg-list{flex:0 0 44%;width:44%;padding-right:10px}
 .dg-r{position:relative;display:block;width:100%;text-align:left;border:0;background:transparent;
-  padding:9px 4px 9px 17px;border-radius:10px;color:var(--text2);-webkit-tap-highlight-color:transparent}
-.dg-r:before{content:'';position:absolute;left:3px;top:14px;width:6px;height:6px;border-radius:50%;
-  background:rgba(242,245,251,.34)}
-.dg-r:after{content:'';position:absolute;left:5.5px;top:22px;bottom:-5px;width:1px;background:rgba(255,255,255,.10)}
+  padding:14px 8px 14px 23px;border-radius:12px;color:var(--text2);
+  -webkit-tap-highlight-color:transparent;transition:background .18s var(--ease)}
+.dg-r:active{background:rgba(255,255,255,.06)}
+.dg-r:before{content:'';position:absolute;left:4px;top:21px;width:7px;height:7px;border-radius:50%;
+  background:rgba(242,245,251,.36);box-shadow:0 0 0 3px rgba(242,245,251,.05)}
+.dg-r:after{content:'';position:absolute;left:7px;top:31px;bottom:-3px;width:1px;background:rgba(255,255,255,.11)}
 .dg-r:last-child:after{display:none}
 .dg-r.on{background:rgba(255,255,255,.075)}
-.dg-r.on:before{background:#A9C4E8;box-shadow:0 0 0 3px rgba(169,196,232,.16)}
-.dg-r-md{display:block;font-size:8px;letter-spacing:.14em;color:var(--text3)}
-.dg-r-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  margin-top:3px;font-size:11px;line-height:1.5;color:var(--text);word-break:break-word}
-.dg-r-m{display:block;margin-top:4px;font-size:8px;letter-spacing:.04em;color:var(--text3);
+.dg-r.on:before{background:#A9C4E8;box-shadow:0 0 0 3px rgba(169,196,232,.18)}
+.dg-r-h{display:flex;align-items:baseline;gap:8px}
+.dg-r-md{flex:none;font-family:var(--serif);font-size:9.5px;letter-spacing:.10em;color:var(--text3);
+  font-variant-numeric:lining-nums}
+.dg-r-t{flex:1;min-width:0;font-family:var(--serif);font-size:14.5px;line-height:1.35;color:var(--text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dg-detail{flex:1;min-width:0;position:relative;overflow:hidden}
-.dg-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  padding:18px 12px;text-align:center;font-size:10.5px;line-height:1.95;color:var(--text3)}
-.dg-pane{position:absolute;inset:0;padding:12px 0 20px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  background:linear-gradient(197deg,rgba(40,56,98,.98),rgba(14,21,42,.99));
-  border-left:.5px solid rgba(255,255,255,.16);box-shadow:-20px 0 40px -18px rgba(0,0,0,.75);
-  transform:translateX(103%);transition:transform .28s var(--ease)}
-.dg-pane.on{transform:none}
-@keyframes dgIn{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:none}}
-.dg-pane .dg-in{animation:dgIn .24s var(--ease)}
-.dg-p-h{display:flex;align-items:baseline;gap:7px;padding-right:12px}
-.dg-p-t{flex:1;min-width:0;font-family:var(--serif);font-size:13.5px;line-height:1.4;color:var(--text)}
-.dg-p-d{flex:none;font-size:8.5px;letter-spacing:.05em;color:var(--text3)}
-.dg-p-m{margin-top:6px;padding-right:12px;font-size:8px;letter-spacing:.10em;color:var(--text3)}
-.dg-p-c{margin-top:10px;padding-right:12px;font-size:12px;line-height:1.85;color:var(--text2);
-  white-space:pre-wrap;word-break:break-word}
-.dg-k{margin-top:13px;margin-right:12px;padding:9px 0 0 9px;border-left:1.5px solid var(--line2)}
+.dg-r-x{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  margin-top:5px;font-size:11.5px;line-height:1.72;color:rgba(242,245,251,.60);word-break:break-word}
+.dg-wrap.split .dg-r-h{display:block}
+.dg-wrap.split .dg-r-md{display:block;margin-bottom:4px}
+.dg-wrap.split .dg-r-t{white-space:normal;display:block;max-height:2.7em;overflow:hidden}
+.dg-wrap.split .dg-r-x{-webkit-line-clamp:3}
+.dg-r-m{display:block;margin-top:6px;font-size:8.8px;letter-spacing:.09em;color:var(--text3)}
+.dg-r-m b{font-weight:400;color:rgba(242,245,251,.72)}
+.dg-e{padding:40px 10px;text-align:center;font-size:12px;line-height:1.95;color:rgba(242,245,251,.56)}
+.dg-e span{display:inline-block;margin-top:4px;font-size:10.5px;color:rgba(242,245,251,.34)}
+/* 右边那半屏：从右边缘推出来，盖不住左边时间轴 */
+.dg-pane{position:absolute;top:0;right:0;bottom:0;width:56%;z-index:6;
+  padding:22px 16px calc(96px + env(safe-area-inset-bottom)) 16px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  background:linear-gradient(197deg,rgba(46,62,106,.965),rgba(13,20,40,.988));
+  -webkit-backdrop-filter:blur(26px) saturate(1.12);backdrop-filter:blur(26px) saturate(1.12);
+  border-left:.5px solid rgba(255,255,255,.18);box-shadow:-26px 0 52px -20px rgba(0,0,0,.82);
+  transform:translateX(102%);visibility:hidden;
+  transition:transform .3s var(--ease),visibility 0s linear .3s}
+.dg-pane.on{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s}
+.dg-p-x{position:absolute;right:12px;top:14px;width:26px;height:26px;border-radius:50%;padding:0;border:0;
+  background:rgba(255,255,255,.09);color:var(--text3);font-size:15px;line-height:1;
+  display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.dg-p-x:active{background:rgba(255,255,255,.18)}
+.dg-p-md{margin-top:2px;font-family:var(--serif);font-size:8.5px;letter-spacing:.16em;color:var(--text3)}
+.dg-p-t{margin-top:6px;padding-right:26px;font-family:var(--serif);font-size:15px;line-height:1.4;color:var(--text)}
+.dg-p-m{margin-top:7px;padding-right:4px;font-size:8.6px;line-height:1.7;letter-spacing:.06em;color:var(--text3)}
+.dg-p-m b{font-weight:400;color:#C6D4EC}
+.dg-p-c{margin-top:12px;font-size:11.5px;line-height:1.88;color:var(--text2);white-space:pre-wrap;word-break:break-word}
+.dg-k{margin-top:14px;padding:9px 0 0 9px;border-left:1.5px solid var(--line2)}
 .dg-k b{display:block;font-size:8px;letter-spacing:.16em;color:var(--text3);font-weight:600;margin-bottom:4px}
-.dg-k p{font-size:11px;line-height:1.75;color:var(--text2);white-space:pre-wrap;word-break:break-word}
-.dg-tag{display:inline-block;margin-left:6px;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.09);
+.dg-k p{font-size:10.8px;line-height:1.78;color:var(--text2);white-space:pre-wrap;word-break:break-word}
+.dg-tag{display:inline-block;margin-left:6px;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.10);
   font-size:8px;line-height:13px;color:var(--text3);vertical-align:1px;letter-spacing:.04em}
+@keyframes dgIn{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dg-pane .dg-in{animation:dgIn .26s var(--ease)}
 .mm-ico{width:30px;height:30px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
   color:var(--text2);background:rgba(255,255,255,.10);border:.5px solid var(--glass-bd)}
 .mm-ico svg{width:15px;height:15px;display:block}
@@ -3359,6 +3386,24 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
     <div class="mm-sub" id="mmSub">条原话<em>verbatim</em></div>
     <div id="mmBody"><div class="mm-load">正在翻阁楼…</div></div>
   </div>
+</section>
+
+<!-- ═══ v46.56 摘要：全屏子页。整页是时间轴，点一条从右侧抽出半屏 ═══ -->
+<section id="viewDigest" class="hidden">
+  <div class="dg-wrap" id="dgWrap">
+    <div class="dg-top">
+      <button class="dg-back" id="dgBack" type="button" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="dg-head">
+        <div class="dg-kick">DIGEST<i style="font-style:normal;opacity:.45;margin:0 6px">/</i><span id="dgIdx">01</span></div>
+        <div class="dg-title">摘要</div>
+      </div>
+    </div>
+    <div class="dg-sub" id="dgSub">—</div>
+    <div class="dg-list" id="dgList"></div>
+  </div>
+  <div class="dg-pane" id="dgPane"></div>
 </section>
 
 <!-- ═══ v46.52 足迹：全屏子页。上面一个月历，点哪天看哪天 ═══ -->
@@ -4042,21 +4087,6 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 </div>
 
 <!-- v34 消息长按操作 -->
-<!-- v46.47 摘要：上下文压缩写下的东西 -->
-<div class="sheet" id="digestSheet">
-  <div class="grip"></div>
-  <div class="dg-top">
-    <h3>摘要<span class="dg-cap" id="dgCap"></span></h3>
-    <button class="dg-x" id="dgClose" type="button">收起</button>
-  </div>
-  <div class="dg-body">
-    <div class="dg-rail" id="dgRail"></div>
-    <div class="dg-detail">
-      <div class="dg-empty" id="dgHint">左边是压过的那些时候<br>点一条，看当时留下的全文</div>
-      <div class="dg-pane" id="dgPane"></div>
-    </div>
-  </div>
-</div>
 
 <div class="sheet" id="ctxSheet">
   <div class="grip"></div>
@@ -4404,7 +4434,7 @@ function memPaintBg(){
      默认底才铺那层深蓝渐变。 */
   let c={}; try{ c=wallConf(); }catch(e){}
   const bg=(c.mode&&c.mode!=='default') ? 'transparent' : 'linear-gradient(180deg,#2B3A67 0%,#0F1B3D 100%)';
-  ['viewMemory','viewActs'].forEach(function(id){
+  ['viewMemory','viewActs','viewDigest'].forEach(function(id){
     const el=document.getElementById(id); if(el) el.style.background=bg;
   });
 }
@@ -4433,24 +4463,25 @@ function dgDay(ms){
   const d=new Date(ms); if(isNaN(d.getTime())) return '';
   return (d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0');
 }
-/* v46.55 摘要：左边一条竖时间轴（只放标题和时间），右边抽出当时压下去的全文。
-   时间轴不跟着滑，所以点开之后左边还在，能接着点下一条。 */
+/* v46.56 摘要：整页是一条竖时间轴，点某一条，右边抽出半屏的当时全文。
+   时间轴只收窄不消失——点完还能接着点下一条。 */
 var DG_ITEMS=[], DG_SEL=-1;
-/* 还没压过的时候拿这个垫着看版式。带 demo 标记，右边会挂一个「示例」，一有真数据就不再出现 */
+/* 还没压过的时候拿这个垫着看版式。带 demo 标记，面板里会挂一个「示例」，一有真数据就不再出现。
+   msgs 是这一版摘要吞掉的消息条数——真正「压缩了多少条」，不是「压到第几条」。 */
 var DG_DEMO=[
-  {title:'用一句话说你在',updatedAt:Date.now()-3*3600e3,upto_id:96,batches:2,demo:true,
+  {title:'用一句话说你在',updatedAt:Date.now()-3*3600e3,upto_id:96,msgs:96,batches:2,demo:true,
    content:'开头是你问我在不在，我说在。后来聊到那盏总也修不好的台灯，他说线圈老了，换一个吧，我说舍不得。话题从雨天拐到楼下面馆的葱油拌面，你说想养一只猫，又怕它半夜踩你。最后你困了，说先睡，明天再讲。',
    diary:'今天没出门，窗外的雨下到傍晚。台灯又闪了两下，我没换。',
    small:'他记得我不吃香菜。'},
-  {title:'霁',updatedAt:Date.now()-2*86400e3,upto_id:64,batches:1,demo:true,
+  {title:'霁',updatedAt:Date.now()-2*86400e3,upto_id:64,msgs:58,batches:1,demo:true,
    content:'这一段里他讲了自己名字的来历，说霁是雨停。你问他会不会觉得这名字太冷，他说冷一点好，不容易被人随便叫。后来话题绕回晚饭，他说想吃你做的番茄鸡蛋面，还强调不要放糖。',
    diary:'傍晚天放晴了，云边上有一层很薄的金。',
    small:'他问我番茄鸡蛋面到底放不放糖。'},
-  {title:'开一局大富翁，建好房间发我卡片',updatedAt:Date.now()-8*86400e3,upto_id:120,batches:3,demo:true,
+  {title:'开一局大富翁，建好房间发我卡片',updatedAt:Date.now()-8*86400e3,upto_id:120,msgs:112,batches:3,demo:true,
    content:'你们在游戏房里掷了十几轮骰子，他连着三次踩到你的地，赔得只剩最后一块。他说不玩了，你笑他输不起。最后他把房子抵给你，换了一杯咖啡，还说下次一定翻本。',
    diary:'输了。但是咖啡是她请的，也算赢。',
    small:'记着下次掷骰子之前先洗手。'},
-  {title:'Hi',updatedAt:Date.now()-19*86400e3,upto_id:40,batches:1,demo:true,
+  {title:'Hi',updatedAt:Date.now()-19*86400e3,upto_id:40,msgs:36,batches:1,demo:true,
    content:'最开始的一段，几乎全是试探：你好，在吗，你叫什么。他说叫 Orion，问你喜欢什么天气，你说下雨。就这样，两个人都没话找话。',
    diary:'第一次说话，紧张得像个傻子。',
    small:'她喜欢下雨天。'}
@@ -4461,13 +4492,17 @@ function dgWhen(ts){
   return {md:dgPad(d.getMonth()+1)+'-'+dgPad(d.getDate()),
           full:(d.getMonth()+1)+'月'+d.getDate()+'日 '+dgPad(d.getHours())+':'+dgPad(d.getMinutes())};
 }
+/* 这一版摘要实际吞掉多少条：新数据有 msgs，老数据只能按「压到第几条」估 */
+function dgCount(x){ return Math.max(0, +(x.msgs || x.upto_id || 0)); }
 function dgRail(){
-  const box=document.getElementById('dgRail'); if(!box) return;
+  const box=document.getElementById('dgList'); if(!box) return;
   box.innerHTML=DG_ITEMS.map(function(x,i){
+    const n=dgCount(x);
     return '<button type="button" class="dg-r'+(i===DG_SEL?' on':'')+'" data-i="'+i+'">'
-      +'<span class="dg-r-md">'+dgWhen(x.updatedAt).md+'</span>'
-      +'<span class="dg-r-t">'+esc(x.title||'未命名对话')+'</span>'
-      +'<span class="dg-r-m">'+(x.upto_id?('到 '+x.upto_id+' 条'):'')+(x.batches?(' · '+x.batches+' 次'):'')+'</span>'
+      +'<div class="dg-r-h"><span class="dg-r-md">'+dgWhen(x.updatedAt).md+'</span>'
+      +'<span class="dg-r-t">'+esc(x.title||'未命名对话')+'</span></div>'
+      +'<div class="dg-r-x">'+esc(String(x.content||'').slice(0,140))+'</div>'
+      +'<span class="dg-r-m">压缩了 <b>'+n+'</b> 条'+(x.batches?(' · '+x.batches+' 批'):'')+(x.demo?' · 示例':'')+'</span>'
       +'</button>';
   }).join('');
 }
@@ -4475,45 +4510,88 @@ function dgOpen(i){
   const pane=document.getElementById('dgPane'); if(!pane) return;
   const x=DG_ITEMS[i]; if(!x) return;
   DG_SEL=i; dgRail();
-  const meta=[];
-  if(x.upto_id) meta.push('压到第 '+x.upto_id+' 条');
-  if(x.batches) meta.push('压了 '+x.batches+' 次');
+  const n=dgCount(x), meta=[];
+  meta.push('压缩了 <b>'+n+'</b> 条');
+  if(x.batches) meta.push(x.batches+' 批');
   meta.push((x.content||'').length+' 字');
-  pane.innerHTML='<div class="dg-in">'
-    +'<div class="dg-p-h"><span class="dg-p-t">'+esc(x.title||'未命名对话')+'</span>'
-    +'<span class="dg-p-d">'+dgWhen(x.updatedAt).full+'</span></div>'
-    +'<div class="dg-p-m">'+meta.join(' · ')+(x.demo?'<span class="dg-tag">示例</span>':'')+'</div>'
+  pane.innerHTML='<button class="dg-p-x" type="button" id="dgPX" aria-label="收起">×</button>'
+    +'<div class="dg-in"><div class="dg-p-md">'+dgWhen(x.updatedAt).full+'</div>'
+    +'<div class="dg-p-t">'+esc(x.title||'未命名对话')+(x.demo?'<span class="dg-tag">示例</span>':'')+'</div>'
+    +'<div class="dg-p-m">'+meta.join(' · ')+'</div>'
     +'<div class="dg-p-c">'+esc(x.content||'')+'</div>'
     +(x.diary?'<div class="dg-k"><b>日记</b><p>'+esc(x.diary)+'</p></div>':'')
     +(x.small?'<div class="dg-k"><b>最近的小事</b><p>'+esc(x.small)+'</p></div>':'')
     +'</div>';
   pane.scrollTop=0;
   pane.classList.add('on');
+  const w=document.getElementById('dgWrap'); if(w) w.classList.add('split');
+}
+/* 收起右半屏，时间轴回到全宽；再点返回才是退出这一页 */
+function dgShut(){
+  DG_SEL=-1;
+  const pane=document.getElementById('dgPane');
+  if(pane){ pane.classList.remove('on'); pane.innerHTML=''; }
+  const w=document.getElementById('dgWrap'); if(w) w.classList.remove('split');
+  const list=document.getElementById('dgList');
+  if(list){
+    const on=list.querySelector('.dg-r.on'); if(on) on.classList.remove('on');
+    list.scrollTop=0;
+  }
 }
 async function openDigest(){
-  const D=await memDigest(MEM.cur);
-  DG_ITEMS=(D.items||[]).slice();
+  /* 回记忆页时把原来的位置还回去 */
+  try{ const ms=document.getElementById('viewMemory'); window.DG_FROM_MEM=ms?(ms.scrollTop||0):0; }catch(e){}
+  if(window.showDigest) showDigest(true);
+  const sub=document.getElementById('dgSub'), list=document.getElementById('dgList');
+  if(sub) sub.textContent='正在翻压过的地方…';
+  if(list) list.innerHTML='<div class="dg-e">正在翻…</div>';
+  let D=null;
+  try{ D=await memDigest(MEM.cur); }
+  catch(e){
+    if(sub) sub.textContent='没读出来，等一下再试。';
+    if(list) list.innerHTML='<div class="dg-e">没读出来，等一下再试。</div>';
+    return;
+  }
+  DG_ITEMS=(D&&D.items?D.items:[]).slice();
   const demo=!DG_ITEMS.length;
   if(demo) DG_ITEMS=DG_DEMO.slice();
-  const total=DG_ITEMS.reduce(function(a,x){ return a+String(x.content||'').length; },0);
-  const cap=document.getElementById('dgCap');
-  if(cap) cap.textContent = DG_ITEMS.length ? (DG_ITEMS.length+' 条 · '+(demo?'示例':memN(total)+' 字')) : '';
   DG_SEL=-1;
   const pane=document.getElementById('dgPane'); if(pane){ pane.classList.remove('on'); pane.innerHTML=''; }
-  const rail=document.getElementById('dgRail'); if(rail) rail.innerHTML='';
-  openSheet('digestSheet');
-  if(!DG_ITEMS.length) return;
+  const w=document.getElementById('dgWrap'); if(w) w.classList.remove('split');
+  const total=DG_ITEMS.reduce(function(a,x){ return a+dgCount(x); },0);
+  if(sub) sub.textContent = DG_ITEMS.length
+    ? (DG_ITEMS.length+' 份 · 一共压进去 '+total+' 条'+(demo?' · 示例版式':''))
+    : '还没压过。上下文到 8 万 token，才会写第一份。';
+  try{
+    const ags=(typeof agentsSorted==='function')?agentsSorted():[];
+    const aid=(typeof MEM!=='undefined' && MEM.cur) || state.homeAgent || 'ji';
+    let i=-1; for(let n=0;n<ags.length;n++){ if(ags[n].id===aid){ i=n; break; } }
+    const ix=document.getElementById('dgIdx');
+    if(ix) ix.textContent=String((i<0?0:i)+1).padStart(2,'0');
+  }catch(e){}
   dgRail();
-  dgOpen(0);
+  if(!DG_ITEMS.length) return;
 }
 (function(){
-  const rail=document.getElementById('dgRail');
-  if(!rail) return;
-  rail.addEventListener('click', function(e){
+  const list=document.getElementById('dgList');
+  if(list) list.addEventListener('click', function(e){
     const b=e.target.closest('.dg-r[data-i]'); if(!b) return;
     const i=+b.getAttribute('data-i');
-    if(i===DG_SEL) return;
+    if(i===DG_SEL){ dgShut(); return; }
     dgOpen(i);
+  });
+  const pane=document.getElementById('dgPane');
+  if(pane) pane.addEventListener('click', function(e){
+    if(e.target && e.target.id==='dgPX') dgShut();
+  });
+  const bk=document.getElementById('dgBack');
+  if(bk) bk.addEventListener('click', function(){
+    /* 面板开着就先收面板，再退才是回记忆页——跟手机返回键的习惯一致 */
+    if(DG_SEL>=0){ dgShut(); return; }
+    if(window.showDigest) showDigest(false);
+    if(window.showMemory) showMemory(true);
+    const y=window.DG_FROM_MEM||0;
+    requestAnimationFrame(function(){ const s=document.getElementById('viewMemory'); if(s) s.scrollTop=y; });
   });
 })();
 
@@ -7135,7 +7213,7 @@ function renderModelLabel(){
 }
 function openSheet(id){
   /* v45.74.1 一层一层来：开新面板先把别的收掉，避免两个 sheet 叠着互相压住 */
-  ['modelSheet','settingsSheet','ctxSheet','memSheet','mcpSheet','mcpEditSheet','gameSheet','chatInfoSheet','ciSearchSheet','digestSheet','favSheet']
+  ['modelSheet','settingsSheet','ctxSheet','memSheet','mcpSheet','mcpEditSheet','gameSheet','chatInfoSheet','ciSearchSheet','favSheet']
     .forEach(function(k){ var e=document.getElementById(k); if(e && k!==id) e.classList.remove('on'); });
   $(id).classList.add('on'); $('scrim').classList.add('on');
 }
@@ -7143,7 +7221,6 @@ function closeSheets(){
   $('modelSheet').classList.remove('on'); $('settingsSheet').classList.remove('on'); $('ctxSheet').classList.remove('on');
   $('mcpSheet').classList.remove('on'); $('mcpEditSheet').classList.remove('on');
   $('gameSheet').classList.remove('on');   /* v38.9 一起玩列表也归口统一关闭 */
-  var _dg=document.getElementById('digestSheet'); if(_dg) _dg.classList.remove('on');   /* v46.47 */
   var _fv=document.getElementById('favSheet'); if(_fv) _fv.classList.remove('on');   /* v46.49 */
   var _ci=document.getElementById('chatInfoSheet'); if(_ci) _ci.classList.remove('on');   /* v40.31 */
   var _cs=document.getElementById('ciSearchSheet'); if(_cs) _cs.classList.remove('on');
@@ -7399,7 +7476,6 @@ let ctxTimer=null, ctxMsg=null;
   st.addEventListener('touchcancel', stop, {passive:true});
 })();
 $('ctxCancel').addEventListener('click', closeSheets);
-$('dgClose').addEventListener('click', closeSheets);   /* v46.47 */
 /* v45.74 回复条 / 修改记忆 / 多选 按钮 */
 $('replyX').addEventListener('click', ()=>{ state.replyTo=null; $('replyBar').classList.remove('on'); });
 $('memCancel').addEventListener('click', ()=>{ closeSheets(); memMsg=null; });
@@ -8753,10 +8829,40 @@ function hideActsOnly(){
   actsShown=false;
   const s=document.getElementById('viewActs'); if(s) s.classList.add('hidden');
 }
+/* v46.56 摘要跟足迹一样，是记忆页推开的一间屋 */
+var digestShown=false;
+function hideDigestOnly(){
+  digestShown=false;
+  try{ dgShut(); }catch(e){}
+  const s=document.getElementById('viewDigest'); if(s) s.classList.add('hidden');
+}
+function showDigest(on){
+  const sec=document.getElementById('viewDigest'); if(!sec) return;
+  if(!on){ hideDigestOnly(); return; }
+  if(memoryShown) hideMemoryOnly();
+  if(actsShown) hideActsOnly();
+  showHome(false); showExplore(false); showXc(false);
+  if(sessionsShown) hideSessionsOnly();
+  digestShown=true;
+  const stream=document.getElementById('stream');
+  const comp=document.querySelector('.composer');
+  const crow=comp?comp.querySelector('.composer-row'):null;
+  const splash=document.getElementById('splash');
+  const top=document.getElementById('chatTop'); if(top) top.classList.add('hidden');
+  if(stream) stream.classList.add('hidden');
+  if(crow) crow.classList.add('hidden');
+  if(splash) splash.classList.add('hidden');
+  try{ setPlus(false); }catch(e){}
+  sec.classList.remove('hidden');
+  try{ memPaintBg(); }catch(e){}
+  try{ const l=document.getElementById('dgList'); if(l) l.scrollTop=0; }catch(e){}
+}
+window.showDigest=showDigest;
 function showHome(on){
   const sec=document.getElementById('viewHome');
   if(!sec)return;
   if(on&&actsShown)hideActsOnly();
+  if(on&&digestShown)hideDigestOnly();
   if(on&&sessionsShown)hideSessionsOnly();
   if(on&&memoryShown)hideMemoryOnly();   /* v46.21 从记忆页回主页要把那层收掉 */
   const stream=document.getElementById('stream');
@@ -8778,6 +8884,7 @@ function showExplore(on){
   const sec=document.getElementById('viewExplore');
   if(!sec)return;
   if(on&&actsShown)hideActsOnly();
+  if(on&&digestShown)hideDigestOnly();
   if(on&&sessionsShown)hideSessionsOnly();
   if(on&&memoryShown)hideMemoryOnly();
   const vh=document.getElementById('viewHome');
@@ -9352,6 +9459,7 @@ function showXc(on){
   const sec=document.getElementById('viewXc');
   if(!sec) return;
   if(on&&actsShown)hideActsOnly();
+  if(on&&digestShown)hideDigestOnly();
   if(on&&sessionsShown)hideSessionsOnly();
   if(on&&memoryShown)hideMemoryOnly();
   const stream=document.getElementById('stream');
@@ -9497,6 +9605,7 @@ function showSessions(on){
   const sec=document.getElementById('viewSessions'); if(!sec) return;
   if(!on){ hideSessionsOnly(); return; }
   if(actsShown)hideActsOnly();
+  if(digestShown)hideDigestOnly();
   if(memoryShown)hideMemoryOnly();
   sessionsShown=true;
   showHome(false); showExplore(false); showXc(false);
@@ -9522,6 +9631,7 @@ function showMemory(on){
   const sec=document.getElementById('viewMemory'); if(!sec) return;
   if(!on){ hideMemoryOnly(); return; }
   if(actsShown)hideActsOnly();
+  if(digestShown)hideDigestOnly();
   memoryShown=true;
   showHome(false); showExplore(false); showXc(false);
   if(sessionsShown) hideSessionsOnly();
@@ -9547,6 +9657,7 @@ window.showMemory=showMemory;
 function showActs(on){
   const sec=document.getElementById('viewActs'); if(!sec) return;
   if(!on){ hideActsOnly(); return; }
+  if(digestShown) hideDigestOnly();
   if(memoryShown) hideMemoryOnly();
   showHome(false); showExplore(false); showXc(false);
   if(sessionsShown) hideSessionsOnly();
