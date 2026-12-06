@@ -3168,12 +3168,37 @@ body.has-wall #viewUsage:before{opacity:1}
 .us-day-h{display:flex;align-items:baseline;gap:10px;padding-bottom:11px;border-bottom:1px solid var(--line)}
 .us-day-d{font-family:var(--serif);font-size:19px;letter-spacing:.02em;color:var(--text)}
 .us-day-n{flex:1;text-align:right;font-size:9.5px;letter-spacing:.16em;color:var(--text3)}
-.us-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.us-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .us-n{padding:8px 4px 7px;border-radius:10px;text-align:center;
   background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.08)}
 .us-n b{display:block;font-family:var(--serif);font-weight:400;font-size:14px;line-height:1.12;
   color:var(--text);font-variant-numeric:lining-nums}
 .us-n span{display:block;margin-top:2px;font-size:7.5px;letter-spacing:.10em;color:var(--text3)}
+/* 输入拆开：命中 / 未命中各占一条，数字和各占多少都写出来 */
+.us-in:empty,.us-rates:empty{display:none}
+.us-in{margin-top:8px;padding:9px 11px 10px;border-radius:11px;
+  background:rgba(255,255,255,.045);border:.5px solid rgba(255,255,255,.075)}
+.us-in-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+.us-in-h span{font-size:8px;letter-spacing:.16em;color:var(--text3)}
+.us-in-h em{font-style:normal;font-size:7.5px;letter-spacing:.10em;color:rgba(242,245,251,.34)}
+.us-in-b{display:flex;height:5px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.07)}
+.us-in-b i{display:block;height:100%}
+.us-in-b i.h{background:linear-gradient(90deg,rgba(212,224,252,.94),rgba(176,196,246,.88))}
+.us-in-b i.m{background:rgba(118,140,196,.46)}
+.us-in-l{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+.us-in-l span{display:flex;align-items:center;gap:5px;font-size:8.5px;letter-spacing:.04em;
+  color:var(--text3);white-space:nowrap}
+.us-in-l b{font-family:var(--serif);font-weight:400;font-size:11px;color:var(--text2);
+  font-variant-numeric:lining-nums}
+.us-in-l i{width:5px;height:5px;border-radius:50%;flex:none}
+.us-in-l i.h{background:rgba(212,224,252,.94)}
+.us-in-l i.m{background:rgba(118,140,196,.62)}
+.us-rates{display:flex;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.us-rate{flex:1;min-width:0}
+.us-rate+.us-rate{border-left:1px solid var(--line);padding-left:12px}
+.us-rate span{display:block;font-size:8px;letter-spacing:.16em;color:var(--text3)}
+.us-rate b{display:block;margin-top:3px;font-family:var(--serif);font-weight:400;font-size:16px;
+  line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
 #usList{margin-top:15px}
 .us-cat{padding:11px 0 0}
 .us-cat-h{display:flex;align-items:baseline;gap:8px}
@@ -3578,6 +3603,8 @@ body.has-wall #viewUsage:before{opacity:1}
         <div class="us-day-n" id="usDayN"></div>
       </div>
       <div class="us-nums" id="usNums"></div>
+      <div class="us-in" id="usIn"></div>
+      <div class="us-rates" id="usRates"></div>
       <div id="usList"></div>
     </div>
   </div>
@@ -4862,7 +4889,7 @@ const US_CCOL=['linear-gradient(90deg,rgba(160,186,246,.56),rgba(120,150,220,.30
   'linear-gradient(90deg,rgba(188,170,230,.52),rgba(148,130,200,.28))',
   'linear-gradient(90deg,rgba(226,176,192,.48),rgba(188,136,160,.26))',
   'linear-gradient(90deg,rgba(174,204,190,.46),rgba(136,172,158,.24))'];
-var US_DAYS={}, US_MONTH=null, US_SEL='';
+var US_DAYS={}, US_MONTH=null, US_SEL='', US_TOT=null;
 function usP2(n){ return String(n).padStart(2,'0'); }
 function usKey(d){ return d.getFullYear()+'-'+usP2(d.getMonth()+1)+'-'+usP2(d.getDate()); }
 function usParse(k){ const p=String(k).split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
@@ -4926,16 +4953,35 @@ function usDayRender(){
   const tout=rows.reduce(function(a,b){ return a+b.cout; },0);
   const hit=rows.reduce(function(a,b){ return a+b.chit; },0);
   let calls=0; for(const x of rows) calls+=x.n;
+  const inEl=document.getElementById('usIn'), rtEl=document.getElementById('usRates');
   if(nums){
-    if(!o){ nums.innerHTML=''; }
+    if(!o){ nums.innerHTML=''; if(inEl) inEl.innerHTML=''; if(rtEl) rtEl.innerHTML=''; }
     else{
-      const rate=tin?Math.round(hit/tin*100):null;
       const est=o.est?'≈':'';
       nums.innerHTML=
         '<div class="us-n"><b>'+calls+'</b><span>次调用</span></div>'
         +'<div class="us-n"><b>'+est+memTok(tin)+'</b><span>输入</span></div>'
-        +'<div class="us-n"><b>'+est+memTok(tout)+'</b><span>输出</span></div>'
-        +'<div class="us-n"><b>'+(rate==null?'—':rate+'%')+'</b><span>命中缓存</span></div>';
+        +'<div class="us-n"><b>'+est+memTok(tout)+'</b><span>输出</span></div>';
+      const miss=Math.max(0,tin-hit);
+      if(inEl){
+        if(!tin){ inEl.innerHTML=''; }
+        else{
+          inEl.innerHTML=
+            '<div class="us-in-h"><span>输入构成</span><em>'+(o.est?'按当时的对话摊算':'上游原值')+'</em></div>'
+            +'<div class="us-in-b"><i class="h" style="width:'+(hit/tin*100).toFixed(2)+'%"></i>'
+            +'<i class="m" style="width:'+(miss/tin*100).toFixed(2)+'%"></i></div>'
+            +'<div class="us-in-l">'
+            +'<span><i class="h"></i>命中 <b>'+memTok(hit)+'</b> · '+(hit/tin*100).toFixed(2)+'%</span>'
+            +'<span><i class="m"></i>未命中 <b>'+memTok(miss)+'</b> · '+(miss/tin*100).toFixed(2)+'%</span>'
+            +'</div>';
+        }
+      }
+      if(rtEl){
+        const tc=(US_TOT&&+US_TOT.cin)||0, th=(US_TOT&&+US_TOT.chit)||0;
+        rtEl.innerHTML=
+          '<div class="us-rate"><span>当天命中率</span><b>'+(tin?(hit/tin*100).toFixed(2)+'%':'—')+'</b></div>'
+          +'<div class="us-rate"><span>这个角色 · 一共</span><b>'+(tc?(th/tc*100).toFixed(2)+'%':'—')+'</b></div>';
+      }
     }
   }
   if(!list) return;
@@ -4953,7 +4999,7 @@ function usDayRender(){
     if(x.n>1) sub.push(x.n+' 次');
     if(x.cin) sub.push('入 '+(x.est?'≈':'')+memTok(x.cin));
     if(x.cout) sub.push('出 '+memTok(x.cout));
-    if(x.cin&&x.chit) sub.push('命中 '+Math.round(x.chit/x.cin*100)+'%');
+    if(x.cin&&x.chit) sub.push('命中 '+(x.chit/x.cin*100).toFixed(2)+'%');
     const w=maxT? Math.max(3, Math.round(x.t/maxT*100)) : 0;
     return '<div class="us-cat"><div class="us-cat-h">'
       +'<span class="us-cat-t">'+esc(memUsageLabel(x.k))+'</span>'
@@ -4985,9 +5031,12 @@ async function openUsage(){
   const dn=document.getElementById('usDayN'), mt=document.getElementById('usMT');
   if(gd) gd.innerHTML='';
   if(nums) nums.innerHTML='';
+  { const ie=document.getElementById('usIn'), re=document.getElementById('usRates');
+    if(ie) ie.innerHTML=''; if(re) re.innerHTML=''; }
   if(mt) mt.textContent='—'; if(dd) dd.textContent='—'; if(dn) dn.textContent='';
   if(list) list.innerHTML='<div class="us-e">正在算账…</div>';
   if(sub) sub.textContent='每一次说话，都算在账上';
+  US_TOT=null;
   try{
     const ags=(typeof agentsSorted==='function')?agentsSorted():[];
     let i=-1; for(let n=0;n<ags.length;n++){ if(ags[n].id===aid){ i=n; break; } }
@@ -5009,6 +5058,7 @@ async function openUsage(){
     }catch(e){}
   }
   US_DAYS=(r&&r.days&&typeof r.days==='object')? r.days : {};
+  US_TOT=(r&&r.tot&&typeof r.tot==='object')? r.tot : null;
   const keys=Object.keys(US_DAYS).sort();
   const tk=usKey(new Date());
   US_SEL=US_DAYS[tk]? tk : (keys.length? keys[keys.length-1] : tk);
@@ -5360,7 +5410,7 @@ function memUsageBlock(items){
     +'</div>';
 
   const rateRow='<div class="mu-rate"><span>缓存命中率'+(anyEst?'（含估算）':'')+'</span>'
-    +'<b>'+(tin?rate.toFixed(1)+'%':'—')+'</b></div>';
+    +'<b>'+(tin?rate.toFixed(2)+'%':'—')+'</b></div>';
 
   const bar=tin
     ? '<div class="mm-bar mu-bar"><i class="mu-hit" style="width:'+rate.toFixed(2)+'%"></i>'
@@ -5372,7 +5422,7 @@ function memUsageBlock(items){
     const sub=[]; 
     if(x.cin) sub.push('入 '+(x.est?'≈':'')+memTok(x.cin));
     if(x.cout) sub.push('出 '+(x.est?'≈':'')+memTok(x.cout));
-    if(x.cin && x.chit) sub.push('命中 '+Math.round(x.chit/x.cin*100)+'%');
+    if(x.cin && x.chit) sub.push('命中 '+(x.chit/x.cin*100).toFixed(2)+'%');
     return '<div class="mm-row mm-urow"><span class="mm-dot" style="background:'+
       MEM_UCOLOR[i%MEM_UCOLOR.length]+'"></span>'
       +'<span class="mu-i"><span class="mm-r-t">'+esc(memUsageLabel(x.k))+'</span>'
