@@ -5129,7 +5129,8 @@ async function memRender(){
   if(!MEM.digest[id]){
     memDigest(id).then(function(D){
       const cell=box.querySelector('.mm-layer[data-layer="memo"] .mm-l-n');
-      if(cell) cell.textContent = D.count ? D.count+' 条' : '—';
+      /* 一条真摘要都没有时，面板里放的是示例版式，这一格也照实写「示例」 */
+      if(cell) cell.textContent = D.count ? D.count+' 条' : '示例';
     });
   }
 
