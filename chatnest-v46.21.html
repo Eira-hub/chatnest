@@ -201,11 +201,16 @@ svg{display:block}
    原来贴边，三个圆里它最重，现在和两侧图标同重量 */
 #ctCtx .cr-svg{position:absolute;left:50%;top:50%;width:26.6px;height:26.6px;
   transform:translate(-50%,-50%) rotate(-90deg)}
-#ctCtx .cr-bg{fill:none;stroke:rgba(130,140,190,.30);stroke-width:4.60}
-#ctCtx .cr-fg{fill:none;stroke:#7f8cf0;stroke-width:4.60;stroke-linecap:round;
+/* v46.34 环线 4.6→4.0：环心要放得下「12.5%」，细一点内径从 17.4 让到 18.6，肉眼几乎看不出粗细变化 */
+#ctCtx .cr-bg{fill:none;stroke:rgba(130,140,190,.30);stroke-width:4.00}
+#ctCtx .cr-fg{fill:none;stroke:#7f8cf0;stroke-width:4.00;stroke-linecap:round;
   transition:stroke-dashoffset .55s cubic-bezier(.4,0,.2,1)}
 #ctCtx .cr-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:11px;font-weight:700;letter-spacing:-.02em;color:#4f58a8;font-variant-numeric:tabular-nums}
+/* v46.34 环心只留数字（用户要求去掉 %）：位数多的自动缩，别顶到环线上。
+   1-2 位（5 / 12）11px；3 位（5.3 / 100）9.8px；4 位（12.5）8.8px */
+#ctCtx .cr-num[data-len="3"]{font-size:9.8px}
+#ctCtx .cr-num[data-len="4"]{font-size:8.8px}
 [data-theme="dark"] #ctCtx .cr-num{color:#dfe4ff}
 [data-theme="dark"] #chatTop #ctCtx.ct-glass .cr-num{color:#e3e9ff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 [data-theme="dark"] #chatTop #ctCtx.ct-glass .cr-bg{stroke:rgba(150,162,210,.40)}
@@ -637,13 +642,14 @@ html[data-theme="dark"]{--pk-fg:rgba(238,243,252,.86);--pk-bg:rgba(8,11,20,.44);
    不用 visibility（手机上 backdrop-filter 层从 hidden 切回可见不重绘，表现为 tab 栏消失），只用 opacity+pointer-events。 */
 /* v36.30 dock 悬浮层（iOS 式）：dockbar 脱离布局流钉在底部，消息/卡片可滚到它背后，
    胶囊磨砂玻璃透出的就是底下滚动的页面内容本身——无底色、无托板、无壁纸挖槽 */
-.dockbar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:grid;perspective:900px;-webkit-perspective:900px;perspective-origin:50% 120%;-webkit-perspective-origin:50% 120%;align-items:end;padding:0 0 calc(env(safe-area-inset-bottom) + 8px)}
+.dockbar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:grid;perspective:900px;-webkit-perspective:900px;perspective-origin:50% 120%;-webkit-perspective-origin:50% 120%;align-items:end;padding:0 0 calc(env(safe-area-inset-bottom) + 20px)}
 /* v46.14 底部整排（tab 栏 + 输入框）一起下移 6px：21→15。两者同在 .dockbar 里，
    只改这一个基准线，tab 栏与输入框永远同一条底线，不会再出现一高一低。
    v46.16 用户要求「再下移一点点」，整排再降 4px：桌面 15→11，触屏 24→20
    （写法 22+2 改 22-2，env 报 0 的设备仍留 20px 不压手势条）。
    v46.17 再降 3px：桌面 11→8，触屏 20→17（22-5）。这是用户明确要的位置，
-   再往下就会明显进到安卓手势条识别区。 */
+   再往下就会明显进到安卓手势条识别区。
+   v46.35 用户澄清：底距「是 20px」不是「再加 20px」——直接定 20（触屏兜底也 20），tab 栏与输入框仍同一条底线。 */
 .dockbar.flush{padding-bottom:0}
 /* 主页等无翻折场景退出 3D 上下文：backdrop-filter 采样在 perspective 下会越界泄漏（tab 栏周围一圈跟着滚动的模糊画面） */
 .dockbar.flat{perspective:none;-webkit-perspective:none}
@@ -690,7 +696,7 @@ html[data-theme="dark"]{--pk-fg:rgba(238,243,252,.86);--pk-bg:rgba(8,11,20,.44);
      !important 保证 flush 等任何类都盖不掉；composer 清零 padding 与 dock 完全平行。
      v40.55 同一套规则挂到 html.pwa：媒体查询在 WebView 壳里不生效，靠 <head> 的 JS 探测加类 */
   .composer{padding-bottom:0!important}
-  .dockbar{padding-bottom:calc(max(env(safe-area-inset-bottom), 22px) - 5px)!important}
+  .dockbar{padding-bottom:max(env(safe-area-inset-bottom), 20px)!important}
 }
 /* v40.55 PWA 探测类（JS 加载即生效，先于首帧渲染） */
 html.pwa .composer{padding-bottom:0!important}
@@ -2237,6 +2243,7 @@ html.hd-gl-on #viewHome .hd-days::after{display:none !important}
   text-transform:uppercase;margin-bottom:14px}
 .hd-fld{margin-bottom:13px}
 .hd-fld-l{font-size:10.5px;letter-spacing:.1em;color:rgba(237,240,247,.55);margin-bottom:6px}
+.hd-fld-v{font-size:12px;line-height:40px;color:rgba(237,240,247,.42);letter-spacing:.04em}
 .hd-fld input,.hd-fld textarea{width:100%;box-sizing:border-box;font-family:inherit;
   font-size:14px;color:#F2F5FB;background:rgba(255,255,255,.08);
   border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;outline:none;
@@ -2872,15 +2879,14 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .mm-sub em{font-style:normal;display:block;margin-top:2px;font-family:var(--serif);font-size:9.5px;letter-spacing:.16em;color:var(--text3)}
 .mm-load{padding:40px 0;text-align:center;font-size:11.5px;color:var(--text3);letter-spacing:.14em}
 /* 角色卡：一条横排，可左右滑（v46.20）；选中的那块亮一圈 */
-.mm-picks{display:flex;gap:10px;margin-top:20px;overflow-x:auto;scroll-snap-type:x mandatory;
+.mm-picks{display:flex;gap:10px;margin-top:20px;overflow-x:auto;scroll-snap-type:x proximity;
   -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
   padding:2px 2px 4px;margin-left:-2px;margin-right:-2px;scrollbar-width:none}
 .mm-picks::-webkit-scrollbar{display:none}
-.mm-picks::after{content:'';flex:0 0 calc(50% - 5px);height:1px}   /* 尾巴留一张卡的宽度：两列照旧并排，条本身还能滑一格 */
 /* v46.21 换角色时只有下半部分淡进来，横向位移只属于角色卡条本身 */
 @keyframes mm-fade{from{opacity:.28}to{opacity:1}}
 .mm-picks ~ *{animation:mm-fade .3s var(--ease)}
-.mm-pick{flex:0 0 calc(50% - 5px);scroll-snap-align:start;
+.mm-pick{flex:1 0 calc(50% - 5px);scroll-snap-align:start;
   display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:16px;text-align:left;
   background:var(--glass-fill);border:.5px solid var(--glass-bd);
   backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);
@@ -2901,11 +2907,13 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .mm-which{margin:14px 2px 0;font-size:10.5px;line-height:1.85;color:var(--text3);letter-spacing:.03em}
 .mm-which b{font-weight:400;color:var(--text2)}
 /* v46.28 两本册子落地：一本是我的档案（我），一本是他的角色卡（他） */
-.mm-duo{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.mm-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
 .mm-book{padding:13px 14px 13px;border-radius:16px;text-align:left;
   background:var(--glass-fill);border:.5px solid var(--glass-bd);
   backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);
   box-shadow:var(--glass-shadow)}
+.mm-book[data-edit]{cursor:pointer}
+.mm-book[data-edit]:active{opacity:.8}
 .mm-bk-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .mm-bk-h b{font-weight:400;font-family:var(--serif);font-size:12.5px;letter-spacing:.14em;color:var(--text)}
 .mm-bk-h span{font-size:9px;color:var(--text3);letter-spacing:.08em}
@@ -2921,7 +2929,8 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .mm-id-av img{width:100%;height:100%;object-fit:cover;display:block}
 .mm-id-i{min-width:0;display:flex;flex-direction:column;gap:4px}
 .mm-id-n{font-size:15px;color:var(--text);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mm-id-s{font-size:9px;color:var(--text3);letter-spacing:.06em}
+.mm-id-s{font-size:9px;color:var(--text3);letter-spacing:.06em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mm-kv{display:flex;gap:10px;margin-top:9px;font-size:11.5px;line-height:1.65;color:var(--text2);letter-spacing:.02em}
 .mm-kv[data-edit]{cursor:pointer}
 .mm-kv[data-edit]:active{opacity:.65}
@@ -2959,6 +2968,21 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
 .mm-bar i:nth-child(4){background:rgba(108,130,196,.52)}
 .mm-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .mm-row:first-of-type{border-top:0}
+.mm-empty{font-size:10px;line-height:1.9;color:var(--text3);letter-spacing:.03em;padding:4px 2px 8px}
+/* v46.31 用量：输入拆命中/未命中 + 输出 */
+.mu-top{display:flex;gap:6px;padding:2px 0 2px}
+.mu-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mu-c b{font-family:var(--serif);font-size:15px;font-weight:400;color:var(--text)}
+.mu-c span{font-size:8.5px;letter-spacing:.12em;color:var(--text3)}
+.mu-rate{display:flex;align-items:baseline;justify-content:space-between;margin-top:13px}
+.mu-rate span{font-size:9.5px;letter-spacing:.08em;color:var(--text3)}
+.mu-rate b{font-family:var(--serif);font-size:12px;color:var(--text2)}
+.mu-bar{margin:6px 0 2px}
+.mm-bar i.mu-hit{background:rgba(215,226,255,.94)}
+.mm-bar i.mu-miss{background:rgba(116,136,186,.26)}
+.mu-i{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mu-s{font-size:9px;color:var(--text3);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-urow{padding:9px 0}
 .mm-dot{width:6px;height:6px;border-radius:50%;flex:none;background:rgba(215,226,255,.92)}
 .mm-row:nth-of-type(2) .mm-dot{background:rgba(178,196,246,.80)}
 .mm-row:nth-of-type(3) .mm-dot{background:rgba(140,162,224,.66)}
@@ -3048,7 +3072,7 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
             <circle class="cr-bg" cx="20" cy="20" r="17"/>
             <circle class="cr-fg" id="crFg" cx="20" cy="20" r="17"/>
           </svg>
-          <span class="cr-num" id="crNum">0</span>
+          <span class="cr-num" id="crNum" data-len="1">0</span>
         </button>
         <button id="ctMore" class="ct-btn ct-bevel ct-glass" type="button" aria-label="更多">
           <svg width="18.5" height="9.66" viewBox="0 0 42 22" fill="none" stroke="currentColor" stroke-linecap="butt" aria-hidden="true">
@@ -3373,13 +3397,13 @@ html[data-theme="light"] .ss-btn{color:#1B1F28;border-color:rgba(30,40,80,.16);
     <div class="ag-row"><span>模型</span><select class="ag-select" id="agModel"></select></div>
     <div class="ag-row"><span>思考强度</span>
       <div class="ag-seg" id="agThink">
-        <button type="button" data-v="low">低</button><button type="button" data-v="mid">中</button><button type="button" data-v="high">高</button>
+        <button type="button" data-v="auto">自动</button><button type="button" data-v="low">低</button><button type="button" data-v="high">高</button>
       </div>
     </div>
     <div class="ag-row"><span>用长期记忆</span>
       <span class="ci-switch"><input type="checkbox" id="agMemory"><i></i></span>
     </div>
-    <div class="ag-hint" id="agThinkHint">低＝想一下就答；高＝先想透再答。能不能真的“想”，取决于上游模型。</div>
+    <div class="ag-hint" id="agThinkHint">自动＝不干预，由模型自己决定想多深（推荐）；低＝想一下就答；高＝先想透再答。</div>
     <div class="set-label">开场提示</div>
     <textarea class="ag-small" id="agOpener" maxlength="500" placeholder="第一次开口该是什么语气（不会替你发消息）"></textarea>
   </div>
@@ -3854,20 +3878,16 @@ function agentById(id){
 }
 function agentFallback(){
   return {id:'ji', name:(function(){try{return homeData().name_ai||'霁'}catch(e){return '霁'}})(),
-    avatar:(state.avatars&&state.avatars.ai&&state.avatars.ai.url)||'', thinking:'mid', memory:true,
+    avatar:(state.avatars&&state.avatars.ai&&state.avatars.ai.url)||'', thinking:'auto', memory:true,
     model:'', card:{}, tagline:'', opener:''};
 }
 function ssAgentOf(s){ return agentById(s&&s.agent_id) || agentFallback(); }
 function currentAgent(){ return agentById(state.agentId) || agentFallback(); }
 function agentDisplayName(a){
+  /* v46.32 名字只有角色卡一个来源。以前 ji 会先读主页存在本机的旧名字，
+     结果角色卡改成 Orion、界面上还顶着 Tarn（保存成功但看着没改）。 */
   if(!a) return '';
-  if(a.id==='ji'){
-    try{
-      const n=localStorage.getItem('cn_home_name_ai')||localStorage.getItem('cn_hd_b');
-      if(n) return n;
-    }catch(e){}
-  }
-  return a.name||'角色';
+  return String(a.name||'').trim() || '角色';
 }
 function agentAvatar(a){
   if(!a) return '';
@@ -4042,6 +4062,26 @@ async function boot(){
     state.models = m.models || [];
     state.avatars = av || {me:{url:''}, ai:{url:''}};
     state.agents = ag.agents || [];
+    /* v46.32 旧版本把 TA 的名字存在本机（主页「TA 的名字」），跟角色卡打架。
+       有旧值就搬进角色卡（只在角色卡还是空/默认时），搬完清掉本机键。 */
+    try{
+      const _legacy=localStorage.getItem('cn_home_name_ai')||localStorage.getItem('cn_hd_b');
+      if(localStorage.getItem('cn_home_name_ai')) localStorage.removeItem('cn_home_name_ai');
+      if(localStorage.getItem('cn_hd_b')) localStorage.removeItem('cn_hd_b');
+      try{
+        const _kill=[];
+        for(let _i=0;_i<localStorage.length;_i++){
+          const _k=localStorage.key(_i)||'';
+          if(_k.indexOf('cn_rename_')===0) _kill.push(_k);
+        }
+        _kill.forEach(function(k){ localStorage.removeItem(k); });
+      }catch(e){}
+      const _j=(state.agents||[]).filter(function(x){ return x.id==='ji'; })[0];
+      if(_legacy && _j && (!String(_j.name||'').trim() || String(_j.name).trim()==='霁')){
+        const _r=await api('/api/agents/ji',{method:'PATCH',body:{name:_legacy}});
+        state.agents=_r.agents||state.agents;
+      }
+    }catch(e){}
     try{ state.homeAgent = localStorage.getItem('cn_home_agent') || 'ji'; }catch(e){ state.homeAgent='ji'; }
     if(!agentById(state.homeAgent)) state.homeAgent = (state.agents[0]||{}).id || 'ji';
     state.agentId = state.agentId || state.homeAgent;
@@ -4085,7 +4125,7 @@ async function boot(){
    每角色一间阁楼：先选人，再看那间屋子的四层东西。
    这一版只做「架子」：所有数字都从现有对话实时算出来，
    点各层只给一句提示，不写库、不跳转。 */
-const MEM = {cur:'', stats:{}};
+const MEM = {cur:'', stats:{}, usage:{}};
 /* v46.19 限并发小工具：会话多的时候串行 await 会把页面晾在「正在翻阁楼…」十几秒 */
 async function mapLimit(arr,n,fn){
   const out=new Array(arr.length); let i=0;
@@ -4146,7 +4186,9 @@ const MEM_ICO={
   shelf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 4.6h4.3v15H3.6zM9.1 4.6h4.3v15H9.1zM15.4 5.8l3.9-.9 1.9 14.1-3.9.9z"/></svg>',
   quill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 3.8h7.8l4.4 4.4v12H5.4z"/><path d="M13.2 3.8v4.4h4.4"/><path d="M8.6 13.6h6.4M8.6 16.8h4.4"/></svg>',
   heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.1S4.7 15.5 4.7 10.6A3.95 3.95 0 0 1 12 8.1a3.95 3.95 0 0 1 7.3 2.5c0 4.9-7.3 9.5-7.3 9.5z"/></svg>',
-  books:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.6h6.6v14.8H4zM13.4 4.6H20v14.8h-6.6z"/><path d="M6.6 8.2h1.4M16 8.2h1.4"/></svg>'
+  books:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.6h6.6v14.8H4zM13.4 4.6H20v14.8h-6.6z"/><path d="M6.6 8.2h1.4M16 8.2h1.4"/></svg>',
+  /* v46.38 足迹：两个斜着的脚印，20px 下也能看出是「走过的路」 */
+  foot:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><ellipse cx="12" cy="14.9" rx="3.7" ry="5.6" transform="rotate(-9 12 14.9)"/><circle cx="8.9" cy="6.6" r="1.35"/><circle cx="12.2" cy="5.6" r="1.45"/><circle cx="15.2" cy="6.9" r="1.25"/></svg>'
 };
 
 /* v46.28 记忆页读「我的档案」：昵称、生日在后端 profile；头像在 avatars。
@@ -4193,6 +4235,21 @@ function memEditBirth(){
   if(t && !/^\d{4}-\d{2}-\d{2}$/.test(t)){ toast('要写成 1998-03-12 这样',2000); return; }
   memSaveBasic({birthday:t}, t?'生日记下了':'生日清掉了');
 }
+/* 他的生日：跟我的生日同一行同一套写法，存的却是角色卡自己的字段 */
+async function memEditHisBirth(){
+  const a=agentById(MEM.cur); if(!a){ toast('这个角色还没加载好',1600); return; }
+  const c=Object.assign({},a.card||{});
+  const v=prompt('TA 的生日（1998-03-12），也可以写认识多久（如 3 个月）；留空就清掉', c.birthday||'');
+  if(v===null) return;
+  const t=String(v).trim().slice(0,24);
+  try{
+    c.birthday=t;
+    const r=await api('/api/agents/'+a.id,{method:'PATCH',body:{card:c}});
+    state.agents=r.agents||state.agents;
+    memRender();
+    toast(t?'生日记下了':'生日清掉了',1500);
+  }catch(e){ toast('没存上：'+(e.message||'网络错误'),2200); }
+}
 function memPickAvatar(){
   const fi=document.createElement('input');
   fi.type='file'; fi.accept='image/*';
@@ -4217,28 +4274,108 @@ function memPickAvatar(){
   });
   fi.click();
 }
+/* ── v46.30 用量：按角色累计的 token 账本 ── */
+const MEM_UCOLOR=['rgba(215,226,255,.92)','rgba(178,196,246,.80)','rgba(140,162,224,.66)',
+  'rgba(108,130,196,.52)','rgba(200,188,246,.72)','rgba(246,200,210,.66)'];
+function memTok(n){
+  n=Math.round(+n||0);
+  if(n>=1e6) return (n/1e6).toFixed(1)+'M';
+  if(n>=1e4) return Math.round(n/1e3)+'k';
+  if(n>=1e3) return (n/1e3).toFixed(1)+'k';
+  return String(n);
+}
+function memUsageLabel(k){
+  if(k==='chat') return '对话';
+  if(k==='ctx') return '整理上下文';
+  if(k==='think') return '思考摘要';
+  if(k==='poke') return '拍一拍';
+  if(k==='tts') return '语音条';
+  if(k==='voice') return '语音输入';
+  if(k.indexOf('mcp:')===0) return k.slice(4)+' MCP';
+  return k;
+}
+function memUsageBlock(items){
+  /* 账本来自上游 usage：cin=输入总量，chit=其中命中缓存，cout=输出。没有数据的那类不出现 */
+  const rows=Object.keys(items||{}).map(function(k){
+    const it=items[k]||{};
+    return {k:k,
+            cin:+(it.cin!=null?it.cin:it.tin)||0,
+            cout:+(it.cout!=null?it.cout:it.tout)||0,
+            chit:+it.chit||0, n:+it.n||0, est:!!it.est};
+  }).filter(function(x){ return (x.cin+x.cout)>0 || x.n>0; })
+    .sort(function(a,b){ return (b.cin+b.cout)-(a.cin+a.cout) || (b.n-a.n); });
+  if(!rows.length){
+    return {bar:'', tot:0,
+      html:'<div class="mm-empty">还没有用量。聊几句、拍一下、听条语音，这里就有数了。</div>'};
+  }
+  const tin=rows.reduce(function(a,b){ return a+b.cin; },0);
+  const tout=rows.reduce(function(a,b){ return a+b.cout; },0);
+  const hit=rows.reduce(function(a,b){ return a+b.chit; },0);
+  const calls=rows.reduce(function(a,b){ return a+b.n; },0);
+  const tot=tin+tout;
+  const rate=tin?Math.max(0,Math.min(100,hit/tin*100)):0;
+  const anyEst=rows.some(function(x){ return x.est; });
+
+  const top='<div class="mu-top">'
+    +'<div class="mu-c"><b>'+calls+'</b><span>次调用</span></div>'
+    +'<div class="mu-c"><b>'+memTok(hit)+'</b><span>命中</span></div>'
+    +'<div class="mu-c"><b>'+memTok(Math.max(0,tin-hit))+'</b><span>未命中</span></div>'
+    +'<div class="mu-c"><b>'+memTok(tout)+'</b><span>输出</span></div>'
+    +'</div>';
+
+  const rateRow='<div class="mu-rate"><span>缓存命中率'+(anyEst?'（含估算）':'')+'</span>'
+    +'<b>'+(tin?rate.toFixed(1)+'%':'—')+'</b></div>';
+
+  const bar=tin
+    ? '<div class="mm-bar mu-bar"><i class="mu-hit" style="width:'+rate.toFixed(2)+'%"></i>'
+      +'<i class="mu-miss" style="width:'+(100-rate).toFixed(2)+'%"></i></div>'
+    : '';
+
+  const html=top+rateRow+bar+rows.map(function(x,i){
+    const c=x.cin+x.cout;
+    const sub=[]; 
+    if(x.cin) sub.push('入 '+(x.est?'≈':'')+memTok(x.cin));
+    if(x.cout) sub.push('出 '+(x.est?'≈':'')+memTok(x.cout));
+    if(x.cin && x.chit) sub.push('命中 '+Math.round(x.chit/x.cin*100)+'%');
+    return '<div class="mm-row mm-urow"><span class="mm-dot" style="background:'+
+      MEM_UCOLOR[i%MEM_UCOLOR.length]+'"></span>'
+      +'<span class="mu-i"><span class="mm-r-t">'+esc(memUsageLabel(x.k))+'</span>'
+      +'<span class="mu-s">'+esc(sub.join(' · '))+'</span></span>'
+      +'<span class="mm-r-n">'+memTok(c)+'</span></div>';
+  }).join('');
+  return {bar:'', html:html, tot:tot};
+}
+async function memUsageLoad(aid){
+  try{
+    const r=await api('/api/usage?agent_id='+encodeURIComponent(aid));
+    MEM.usage[aid]=r.items||{};
+  }catch(e){ MEM.usage[aid]={}; }
+  if(MEM.cur===aid){ try{ memRender(); }catch(e){} }
+}
 async function memRender(){
   const box=document.getElementById('mmBody'); if(!box) return;
   /* 第一次进来先把档案拉下来；到位后自己再渲一遍。state.profile 有值就不再请求 */
   if(!state.profile){ memProfile().then(function(){ try{ memRender(); }catch(e){} }); }
   const agents=agentsSorted();
   if(!agents.length){ box.innerHTML='<div class="mm-load">还没有角色，先去建一个</div>'; return; }
+  /* 名字只认角色卡里的 name；主页那套本地旧名字会把两个角色顶成同名 */
+  const cname=function(a){ return String((a&&a.name)||'').trim() || 'TA'; };
   let saved=''; try{ saved=localStorage.getItem('cn_mem_agent')||''; }catch(e){}
   if(!MEM.cur || !agents.some(function(a){ return a.id===MEM.cur; }))
     MEM.cur = agents.some(function(a){ return a.id===saved; }) ? saved : agents[0].id;
   if(!MEM.stats[MEM.cur]){
     /* v46.20 历史多时逐段取要十几秒：先把架子立出来，数字到了再换真的，别让人对着空屏等 */
     const nSS=(state.sessions||[]).filter(function(x){ return String(x.agent_id||'ji')===String(MEM.cur); }).length;
-    const nm0=agentDisplayName(agentById(MEM.cur)||{})||'TA';
+    const nm0=cname(agentById(MEM.cur));
     const sk=agents.map(function(a){
       const av=agentAvatar(a);
       return '<button class="mm-pick'+(a.id===MEM.cur?' on':'')+'" type="button" data-aid="'+esc(a.id)+'">'
         +'<span class="mm-pick-av">'+(av?'<img src="'+av+'" alt="">':'<i></i>')+'</span>'
-        +'<span class="mm-pick-i"><span class="mm-pick-n">'+esc(agentDisplayName(a))+'</span>'
+        +'<span class="mm-pick-i"><span class="mm-pick-n">'+esc(cname(a))+'</span>'
         +'<span class="mm-pick-m">数着…</span></span></button>';
     }).join('');
-    const skLayers=['书架','手稿','心潮','两本册子'].map(function(t,i){
-      return '<div class="mm-layer"><span class="mm-ico">'+[MEM_ICO.shelf,MEM_ICO.quill,MEM_ICO.heart,MEM_ICO.books][i]+'</span>'
+    const skLayers=['书架','手稿','心潮','足迹'].map(function(t,i){
+      return '<div class="mm-layer"><span class="mm-ico">'+[MEM_ICO.shelf,MEM_ICO.quill,MEM_ICO.heart,MEM_ICO.foot][i]+'</span>'
         +'<span class="mm-l-i"><span class="mm-l-t">'+t+'</span><span class="mm-l-s">等一下，正在数</span></span>'
         +'<span class="mm-l-n">—</span></div>';
     }).join('');
@@ -4251,12 +4388,12 @@ async function memRender(){
 
   const id=MEM.cur, S=MEM.stats[id]||{}, A=agentById(id)||{};
   const total=(S.ai||0)+(S.me||0);
-  const nm=agentDisplayName(A)||'TA';
+  const nm=cname(A);
   /* 中文名直接接「的」，英文名/半角结尾留一个空格，读起来不黏 */
   const nmGap=/[）)\]]$|[\u4e00-\u9fa5]$/.test(nm)?'':' ';
 
   const picks=agents.map(function(a){
-    const s=MEM.stats[a.id]||{}, av=agentAvatar(a), n=agentDisplayName(a);
+    const s=MEM.stats[a.id]||{}, av=agentAvatar(a), n=cname(a);
     const cnt=(s.ai||0)+(s.me||0);
     return '<button class="mm-pick'+(a.id===id?' on':'')+'" type="button" data-aid="'+esc(a.id)+'">'
       +'<span class="mm-pick-av">'+(av?'<img src="'+av+'" alt="">':'<i></i>')+'</span>'
@@ -4268,7 +4405,9 @@ async function memRender(){
     ['shelf','书架','事实和它的索引 · Bookshelf', S.sumLines? S.sumLines+' 条' : '—', MEM_ICO.shelf],
     ['quill','手稿','原话层，只追加 · Manuscript', (S.ai||0)+' 句', MEM_ICO.quill],
     ['heart','心潮','什么时候、什么心情 · Tide', S.days? S.days+' 天' : '—', MEM_ICO.heart],
-    ['books','两本册子','叙事卷 · 心账 · Two Books', S.sum? S.sum+' 字' : '—', MEM_ICO.books]
+    /* v46.38 这一格原来是「两本册子」：它读的是主摘要字数，跟书架同一份来源，且
+       真正的册子在上面（我是谁 / 他是谁）。现在换成「足迹」——你不在的时候。 */
+    ['foot','足迹','你不在的时候 · Footprints', '—', MEM_ICO.foot]
   ].map(function(x){
     return '<button class="mm-layer" type="button" data-layer="'+x[0]+'">'
       +'<span class="mm-ico">'+x[4]+'</span>'
@@ -4286,15 +4425,11 @@ async function memRender(){
   const relLabel = String(C.relLabel || '').trim();
   const relDays = memDaysSince(C.relSince);
   let relTxt = '';
-  if(relLabel) relTxt = '与 ' + nm + ' ' + relLabel + (relDays ? ' · ' + relDays + ' 天' : '');
+  if(relLabel) relTxt = relLabel + (relDays ? ' · ' + relDays + ' 天' : '');
   else if(C.relation) relTxt = String(C.relation).replace(/\s+/g,' ').trim().slice(0,32);
-  const cardEmpty = ![C.identity, C.personality, C.speech, C.relation, C.taboo]
-    .some(function(v){ return String(v||'').trim(); });
-  const kvRow = function(label, val, edit){
-    const v = String(val||'').replace(/\s+/g,' ').trim();
-    return '<div class="mm-kv"'+(edit?' data-edit="'+edit+'"':'')+'><b>'+label+'</b>'
-      +'<span class="'+(v?'':'dim')+'">'+esc(v||'—')+'</span></div>';
-  };
+  /* 他是谁：跟我是谁同一副骨架——头像、名字、关系、生日，只是点开是角色卡 */
+  const hisAv = agentAvatar(A);
+  const hisBday = String(C.birthday || '').trim();
   const duo =
     '<div class="mm-duo">'
     + '<div class="mm-book">'
@@ -4306,30 +4441,20 @@ async function memRender(){
       + '</div>'
       + '<div class="mm-kv" data-edit="birth"><b>生日</b><span class="'+(meBday?'':'dim')+'">'+esc(meBday||'未填')+'</span></div>'
     + '</div>'
-    + '<div class="mm-book">'
-      + '<div class="mm-bk-h"><b>他是谁</b><span class="hit" data-edit="card">角色卡 ›</span></div>'
-      + (cardEmpty
-          ? '<div class="mm-kv" data-edit="card" style="padding-top:12px"><span class="dim">这张卡还空着，点右上角去写：身份、性格、说话方式、你们的关系、不能碰的地方。</span></div>'
-          : kvRow('身份', C.identity, 'card')
-            + kvRow('性格', C.personality, 'card')
-            + kvRow('说话', C.speech, 'card')
-            + kvRow('关系', C.relation, 'card')
-            + kvRow('雷区', C.taboo, 'card'))
+    + '<div class="mm-book" data-edit="card">'
+      + '<div class="mm-bk-h"><b>他是谁</b><span class="hit">点卡编辑 ›</span></div>'
+      + '<div class="mm-id">'
+        + '<span class="mm-id-av">'+(hisAv?'<img src="'+esc(hisAv)+'" alt="">':'')+'</span>'
+        + '<span class="mm-id-i"><span class="mm-id-n">'+esc(nm)+'</span>'
+        + '<span class="mm-id-s">'+esc(relTxt||'关系还没写')+'</span></span>'
+      + '</div>'
+      + '<div class="mm-kv" data-edit="birth2"><b>生日</b><span class="'+(hisBday?'':'dim')+'">'+esc(hisBday||'未填')+'</span></div>'
     + '</div>'
     + '</div>';
 
-  const seg=[S.card||0, S.sum||0, S.chars||0, S.tail||0];
-  const sum=seg.reduce(function(x,y){return x+y;},0)||1;
-  const bar=seg.map(function(v){ return '<i style="width:'+(v/sum*100).toFixed(2)+'%"></i>'; }).join('');
-  const reads=[
-    ['层 1 · 人设和角色卡', S.card||0],
-    ['层 2 · 长期记忆（摘要）', S.sum||0],
-    ['层 3 · 对话历史', S.chars||0],
-    ['层 4 · 本轮尾巴：这一句', S.tail||0]
-  ].map(function(x){
-    return '<div class="mm-row"><span class="mm-dot"></span><span class="mm-r-t">'+x[0]+'</span>'
-      +'<span class="mm-r-n">'+memN(x[1])+'</span></div>';
-  }).join('');
+  /* v46.30 用量账本（按角色）：没有记录的那类不出现 */
+  if(!(id in MEM.usage)){ MEM.usage[id]=null; memUsageLoad(id); }
+  const U=memUsageBlock(MEM.usage[id]||{});
 
   box.innerHTML=
     '<div class="mm-picks">'+picks+'</div>'
@@ -4338,9 +4463,9 @@ async function memRender(){
     +'<div class="mm-sec"><span class="mm-sec-t">ATTIC</span><span class="mm-sec-n">'+(S.convs||0)+' 段 · '+total+' 句</span></div>'
     +'<div class="mm-card">'+layers+'</div>'
     +'<div class="mm-note">四层都还只是架子，点开先给一句提示。</div>'
-    +'<div class="mm-sec"><span class="mm-sec-t">WHAT HE READS</span><span class="mm-sec-n">字符数</span></div>'
-    +'<div class="mm-card"><div class="mm-bar">'+bar+'</div>'+reads+'</div>'
-    +'<div class="mm-foot">数字都是现算的：手稿＝TA 说过的句数，心潮＝从第一句数到今天。长期记忆摘要还没生成过，所以书架和册子先空着。</div>';
+    +'<div class="mm-sec"><span class="mm-sec-t">WHAT HE READS</span><span class="mm-sec-n">'+(U.tot?memTok(U.tot)+' token':'token 用量')+'</span></div>'
+    +'<div class="mm-card">'+(U.bar?'<div class="mm-bar">'+U.bar+'</div>':'')+U.html+'</div>'
+    +'<div class="mm-foot">数字来自上游返回的 usage：输入拆成命中缓存（复用，便宜）和没命中（新算），输出单独记。带工具的轮次算到对应 MCP 名下。语音没有 usage，按字数折，标了「≈」。</div>';
 
   /* 重建后把角色条滚回选中那张，否则每次都会跳回第一张 */
   const pk=box.querySelector('.mm-picks');
@@ -4348,7 +4473,27 @@ async function memRender(){
     const cs=[].slice.call(pk.querySelectorAll('.mm-pick'));
     let idx=0;
     for(let i=0;i<cs.length;i++){ if(cs[i].getAttribute('data-aid')===MEM.cur){ idx=i; break; } }
-    if(idx>0 && cs[0]){ pk.scrollLeft = idx*(cs[0].offsetWidth+10); }
+    if(idx>0 && cs[0]){
+      /* 只保证选中那张完整露出来，别把最后一张顶到左边留半屏空 */
+      const want=idx*(cs[0].offsetWidth+10);
+      const max=Math.max(0, pk.scrollWidth-pk.clientWidth);
+      pk.scrollLeft=Math.min(want,max);
+    }
+  }
+
+  /* 两本册子并排，名字长度不一样：两卡一起缩到同一字号，宁可小一点也不要截断 */
+  fitMemNames();
+}
+function fitMemNames(){
+  const els=[].slice.call(document.querySelectorAll('#mmBody .mm-id-n'));
+  if(!els.length) return;
+  let fs=15;
+  els.forEach(function(el){ el.style.fontSize=fs+'px'; });
+  for(let i=0;i<9;i++){
+    const over=els.some(function(el){ return el.scrollWidth>el.clientWidth+0.5; });
+    if(!over || fs<=11) break;
+    fs-=0.5;
+    els.forEach(function(el){ el.style.fontSize=fs+'px'; });
   }
 }
 (function(){
@@ -4366,6 +4511,7 @@ async function memRender(){
       if(k==='av') return memPickAvatar();
       if(k==='nick') return memEditNick();
       if(k==='birth') return memEditBirth();
+      if(k==='birth2') return memEditHisBirth();
       if(k==='rel' || k==='card'){
         const a=agentById(MEM.cur);
         if(a) openAgentEditor(a.id); else toast('这个角色还没加载好',1600);
@@ -4696,7 +4842,8 @@ function ttsPump(){
           const res=await apiFetch('/api/tts',{method:'POST', body:{text:j.text,
             voice_base:localStorage.getItem(LS.voiceBase)||'',
             voice_key:localStorage.getItem(LS.voiceKey)||'',
-            voice_tid:localStorage.getItem(LS.voiceTid)||''}});
+            voice_tid:localStorage.getItem(LS.voiceTid)||'',
+            agent_id:(state.agentId||'')}});
           if(!res.ok) return;
           const blob=await res.blob();
           c={url:URL.createObjectURL(blob)};
@@ -4761,7 +4908,7 @@ async function playBar(bar, text){
     /* v40.45 会话内缓存：同一文本点过直接秒播 */
     let c = TTS_CACHE.get(text);
     if(!c){
-      const res = await apiFetch('/api/tts', {method:'POST', /* v36.76 自配语音API随请求带给后端 */ body:{text:text, voice_base:localStorage.getItem(LS.voiceBase)||'', voice_key:localStorage.getItem(LS.voiceKey)||'', voice_tid:localStorage.getItem(LS.voiceTid)||''}});
+      const res = await apiFetch('/api/tts', {method:'POST', /* v36.76 自配语音API随请求带给后端 */ body:{text:text, voice_base:localStorage.getItem(LS.voiceBase)||'', voice_key:localStorage.getItem(LS.voiceKey)||'', voice_tid:localStorage.getItem(LS.voiceTid)||'', agent_id:(state.agentId||'')}});
       if(res.status===401){ logout(); return; }
       if(!res.ok){ let m='语音失败 '+res.status; try{const j=await res.json(); if(j.detail)m=j.detail;}catch(e2){} throw new Error(m); }
       if(mySeq!==curSeq) return;
@@ -5187,6 +5334,10 @@ document.addEventListener('contextmenu',function(e){
 
 async function doPoke(target){
   if(state.poking) return;
+  /* v46.37 拍一拍以前自己开一条独立生成流，跟聊天互不相让：你拍一下再随口说一句，
+     两条流同时吐字、两个回复交错着插进对话里 —— 就是「两条同时回」的来源。
+     现在它跟聊天共用一条生成通道：通道被占就先记下，等前面那条收尾再拍。 */
+  if(_busy>0){ _pokeWait=target; return; }
   const inner=document.getElementById('streamInner'); if(!inner) return;
   state.poking=true;
   const tmp=pokeNode({text:pokeText(target),by:'me',target:target},{pending:true});
@@ -5198,6 +5349,7 @@ async function doPoke(target){
   ab.innerHTML='<div class="avatar">'+avatarSvg()+'</div><div class="col"><div class="bubble"><div class="typing"><i></i><i></i><i></i></div></div></div>';
   inner.appendChild(ab); scrollToBottom(true);
   let buf='', doneObj=null;
+  _busy++;                       /* v46.37 占住生成通道：这期间你发的话会排队 */
   try{
     const res=await apiFetch('/api/poke',{method:'POST',body:{
       conversation_id:state.convId||null,agent_id:state.agentId||null,target:target}});
@@ -5242,6 +5394,16 @@ async function doPoke(target){
     tmp.classList.remove('pending');
   }finally{
     state.poking=false;
+    _busy = Math.max(0, _busy - 1);
+    if(_busy === 0){               /* v46.37 拍完把你攒下的话 / 下一次拍放出去 */
+      if(_queue.length){
+        const _p=_queue.splice(0,_queue.length);
+        setTimeout(function(){ send(false,{queued:_p}); }, 60);
+      }else if(_pokeWait){
+        const _t=_pokeWait; _pokeWait=null;
+        setTimeout(function(){ doPoke(_t); }, 60);
+      }
+    }
   }
   const ok=doneObj&&doneObj.assistant_message_id&&(doneObj.text||buf);
   if(ok){
@@ -5574,10 +5736,29 @@ $('btnSend').addEventListener('click', ()=>{
   send();
 });
 
+/* v46.36 连发合并窗口：点发送后先挂 MERGE_MS，期间又发的句子并进同一轮。
+   以前每条消息各发一个请求、可并行（v36.70 注释），结果两条流同时吐字、
+   回复还会插在两条消息中间。现在一轮只生成一次回复。
+   代价：单条消息的首字最多晚 MERGE_MS。 */
+const MERGE_MS = 1000;
+let _mqOpen=false, _mqBuf=[], _mqTimer=null, _mqRelease=null, _mqHolder=null, _mqConv='';
+/* v46.36 第二道防线：TA 已经开口了（窗口关掉、流在跑）时你再说，不另起一条流，
+   先把话记下来，等这条说完再发 —— 否则还是会两条流并行、两条回复同时冒。 */
+let _busy = 0;      /* 正在跑的流数（聊天 + 拍一拍都算） */
+let _queue = [];    /* 生成期间攒下的话 */
+let _pokeWait = null;  /* v46.37 生成通道被占时，先记下要拍谁，等这条说完再拍 */
+function _mqArm(){
+  clearTimeout(_mqTimer);
+  _mqTimer = setTimeout(function(){
+    const res=_mqRelease; _mqRelease=null; _mqOpen=false; _mqHolder=null;
+    if(res) res(_mqBuf.slice());
+  }, MERGE_MS);
+}
+
 async function send(silentUser, opt){
   opt = opt||{};
   let _replyConv = state.convId || '';   /* v45.83 这条回复属于哪个会话（新会话由 SSE 补上） */
-  let text = opt.retry ? '' : $('input').value.trim();
+  let text = opt.retry ? '' : (opt.queued ? String(opt.queued[opt.queued.length-1]||'') : $('input').value.trim());
   if(!text && !opt.retry) return;
   /* v45.74 回复：把被引用的那句以 markdown 引用块带进消息，模型能看见在回哪句 */
   const reply = state.replyTo;
@@ -5599,14 +5780,26 @@ async function send(silentUser, opt){
   if(silentUser){
     /* v39.5 静默用户侧：卡片已由 sendInviteCard 渲染，这里只清输入不重复出气泡 */
     $('input').value=''; autoGrow(); scrollToBottom(true);
-  }else if(!opt.retry){
+  }else if(!opt.retry && !opt.queued){
   const um = document.createElement('div');
   um.className = 'msg user';
   um.dataset.raw = text;   /* v34 长按复制/重新编辑 */
   const avMeOk = state.avatars && state.avatars.me && state.avatars.me.url;
   um.innerHTML = '<div class="avatar'+(avMeOk?'':' me-def')+'">'+avatarSvg('me')+'</div><div class="col"><div class="bubble"><div class="body">'+md(text)+'</div></div><div class="mtime">'+fmtClock()+'</div></div>';
-  inner.appendChild(um);
+  /* v46.36 并入上一轮时，新气泡插在「正在输入」那条之前 ——
+     否则就成了「我说了 → 它开始回 → 我又说」的插空假象 */
+  const _hold = (_mqOpen && _mqHolder && _mqHolder.parentNode===inner) ? _mqHolder : null;
+  if(_hold) inner.insertBefore(um, _hold); else inner.appendChild(um);
   $('input').value=''; autoGrow(); scrollToBottom(true);
+  if(_hold && !reply){          /* 同一口气说的下一句：只补气泡，不另起请求 */
+    _mqBuf.push(text);
+    _mqArm();
+    return;
+  }
+  if(_busy > 0 && !reply){      /* TA 还在说：气泡先上屏，话攒着，等这条说完再发 */
+    _queue.push(text);
+    return;
+  }
   }
   if(reply){ state.replyTo=null; $('replyBar').classList.remove('on'); }
 
@@ -5622,7 +5815,8 @@ async function send(silentUser, opt){
   tcLiveGroups={}; tcLiveSeg=0;   /* v45.56 每轮重新分组；v45.58 段号也归零 */
   TK_TURN=(TK_TURN||0)+1;   /* v45.73 新一轮：编号 +1，并摘掉旧消息上的实时标记，避免旧标题被这轮总结覆盖 */
   document.querySelectorAll('.think .tk-t[data-tk-live]').forEach(function(el){ el.removeAttribute('data-tk-live'); });
-  const myCtl = new AbortController();   /* v36.70 每条消息独立请求，可并行发送 */
+  _busy++;                               /* v46.36 串行化：一条说完再发下一条 */
+  const myCtl = new AbortController();
   let tBuf = '', xBuf = '', had = false, err = null;
   let tSum = '', tStart = 0, tSec = 0;   /* v45.72 思考总结 / 起算时刻 / 秒数 */
   let sDone = 0, tDone = false, sChars = 0;   /* v36.68 已完结段落数/思考已挂；v40.20 sChars=当前轮已弹字符数（行动前冲刷用） */
@@ -5632,14 +5826,25 @@ async function send(silentUser, opt){
   const liveQ = [];               /* v40.20 待弹队列：分段气泡的定时器句柄，行动事件到达前强制清空，保证 说话→行动 顺序 */
   const bodyEl = ab.querySelector('.body');
   let toolNodes = [];   /* v36.75 本轮流式期间的工具胶囊 */
+  /* v46.36 挂窗口：这一秒内用户再说的句子由上面那支并进 _mqBuf，一起发一次 */
+  let _turns = opt.queued ? opt.queued.slice() : [text];
+  if(!silentUser && !opt.retry && !opt.queued){
+    _mqHolder = ab; _mqConv = state.convId || '';
+    _mqOpen = true; _mqBuf = [text];
+    _turns = await new Promise(function(res){ _mqRelease = res; _mqArm(); });
+    if((state.convId||'') !== _mqConv){ _mqOpen=false; return; }   /* 等的时候切了会话，别把话说到别人那儿 */
+  }
   try{
     /* v36.65 语音提示与生图提示按需叠加（都以[[sys:...]]结尾，显示时会被剥掉） */
     let msgOut = text;
     if(/语音|说给我听|念给我|读给我|想听/.test(text)) msgOut += VHINT;
     if(/画|绘图|画图|图片|生成图|生成一|image|draw|photo/i.test(text)) msgOut += GHINT;
+    const _multi = _turns.length > 1;
+    if(!_multi) _turns = [msgOut];    /* 单条时提示后缀并进正文；多条不带（连发说画图/语音很少见） */
     const res = await apiFetch('/api/chat', {
       method:'POST',
-      body: { message: msgOut, conversation_id: state.convId||null, model: state.model||null, extended:true,
+      body: { message: msgOut, turns: (_multi ? _turns : null),
+              conversation_id: state.convId||null, model: state.model||null, extended:true,
               agent_id: state.agentId||null, retry_message_id: opt.retry||null },
       signal: myCtl.signal
     });
@@ -5847,6 +6052,16 @@ async function send(silentUser, opt){
   }
   }finally{
     finished = true;   /* v36.71 未弹完的定时器段不再弹出，由结束渲染统一补齐 */
+    _busy = Math.max(0, _busy - 1);
+    if(_busy === 0){                        /* v46.36 攒下的话：这条说完，合成一轮接着发 */
+      if(_queue.length){
+        const _pend = _queue.splice(0, _queue.length);
+        setTimeout(function(){ send(false, {queued: _pend}); }, 60);
+      }else if(_pokeWait){                  /* v46.37 你刚才拍的那一下，等这条说完再拍 */
+        const _t = _pokeWait; _pokeWait = null;
+        setTimeout(function(){ doPoke(_t); }, 60);
+      }
+    }
     setSendState();   /* v36.70 流结束刷新按钮可用性（不再有全局互斥） */
     var _ct2=document.getElementById('chatTop'); if(_ct2) _ct2.classList.remove('ct-typing');
     try{ if(window.ctSubPaint) window.ctSubPaint(); }catch(e){}
@@ -7883,20 +8098,36 @@ window.faceTxtSafe=faceTxtSafe;
   const CR_C = 2 * Math.PI * 17;
   const crFg = document.getElementById('crFg');
   if(crFg){ crFg.style.strokeDasharray = CR_C; crFg.style.strokeDashoffset = CR_C; }
+  /* v46.33 环心改成真百分比：整数不带小数（5%），有小数就留一位（1.3%），不四舍五入成 1。
+     位数多了自动缩字号，26.6 的环内圈才塞得下。 */
+  function _ctxPct(tokens, budget){
+    const raw = Math.max(0, Math.min(100, (+tokens || 0) / Math.max(1, +budget || 1) * 100));
+    const s = (Math.round(raw * 10) / 10).toFixed(1).replace(/\.0$/, '');
+    return { raw: raw, txt: s };
+  }
+  function _ctxPaint(raw, txt){
+    if(!crFg) return;
+    crFg.style.strokeDashoffset = CR_C * (1 - raw / 100);
+    const num=document.getElementById('crNum');
+    if(num){
+      num.textContent = txt;                      /* v46.34 只留数字，% 已在外面用 aria-label 说明 */
+      num.dataset.len = String(txt.length);       /* 字号按位数分档 */
+    }
+    const btn=document.getElementById('ctCtx');
+    if(btn) btn.setAttribute('aria-label','上下文占用 '+txt+'%');
+  }
   window.setCtxRing = function(tokens, budget){
     if(!crFg) return;
-    tokens = Math.max(0, +tokens || 0); budget = Math.max(1, +budget || 1);
-    const p = Math.min(100, Math.round(tokens / budget * 100));
-    crFg.style.strokeDashoffset = CR_C * (1 - p / 100);
-    const num=document.getElementById('crNum'); if(num) num.textContent=p;   /* v45.76 环心数字 */
-    try{ if(state.convId) localStorage.setItem('cn_ctx_' + state.convId, p); }catch(err){}
+    const r = _ctxPct(tokens, budget);
+    _ctxPaint(r.raw, r.txt);
+    try{ if(state.convId) localStorage.setItem('cn_ctx_' + state.convId, r.txt); }catch(err){}
   };
   window.restoreCtxRing = function(convId){
     if(!crFg) return;
     let p = 0;
-    try{ p = +localStorage.getItem('cn_ctx_' + convId) || 0; }catch(err){}
-    crFg.style.strokeDashoffset = CR_C * (1 - Math.min(100, Math.max(0, p)) / 100);
-    const num=document.getElementById('crNum'); if(num) num.textContent=Math.round(Math.min(100, Math.max(0, p)));
+    try{ p = parseFloat(localStorage.getItem('cn_ctx_' + convId)) || 0; }catch(err){}
+    const r = _ctxPct(p, 100);
+    _ctxPaint(r.raw, r.txt);
   };
   /* ── v45.83 未读条数走服务端（绝对值写回；404 会话已删则静默） ── */
   window.chatUnreadPaint = function(){
@@ -8013,7 +8244,8 @@ window.faceTxtSafe=faceTxtSafe;
     if(!state.convId){ try{ toast('先打开一个会话',1600); }catch(e){} return; }
     var sess=curSession();
     var _ca=currentAgent();
-    document.getElementById('ciName').textContent=agentDisplayName(_ca)||aiName();
+    var _ciN=(sess&&String(sess.note||'').trim())||agentDisplayName(_ca)||aiName();
+    document.getElementById('ciName').textContent=_ciN;
     var av=''; try{ av=agentAvatar(_ca)||''; }catch(e){}
     var img=document.getElementById('ciAvatar');
     if(av){ img.src=av; img.style.display=''; } else { img.removeAttribute('src'); img.style.display='none'; }
@@ -8326,10 +8558,11 @@ function ssTime(iso){
    否则「Hi」「ping」这种摘要会顶在顶栏和列表上。 */
 function ssNote(s){ try{ return String((s&&s.note)||'').trim(); }catch(e){ return ''; } }
 function ssName(s){
+  /* v46.32 只有两个来源：用户填的备注 → 角色名。
+     旧版本把「改名」按会话存在本机（cn_rename_*），会一直顶着旧名字把人弄混。 */
   const n=ssNote(s);
   if(n) return n;
-  let c=''; try{ c=localStorage.getItem('cn_rename_'+s.conv_id)||''; }catch(e){}
-  return c||agentDisplayName(ssAgentOf(s))||ssAI();
+  return agentDisplayName(ssAgentOf(s))||ssAI();
 }
 function ssSnip(s){
   const m=readLastMsg(s.conv_id);
@@ -8637,12 +8870,15 @@ function openAgentList(){
 function agCardOf(a){ return (a&&a.card)||{}; }
 function agSegment(v){
   const seg=document.getElementById('agThink'); if(!seg) return;
-  seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===(v||'mid')));
+  let cur=String(v||'').toLowerCase();
+  if(cur==='mid') cur='auto';                       /* 旧版的「中」本来就是「不传」，归到自动 */
+  if(cur!=='auto' && cur!=='low' && cur!=='high') cur='auto';
+  seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));
 }
 function agSegValue(){
   const seg=document.getElementById('agThink');
   const on=seg?seg.querySelector('button.on'):null;
-  return on?on.dataset.v:'mid';
+  return on?on.dataset.v:'auto';
 }
 function agModelFill(cur){
   const sel=document.getElementById('agModel'); if(!sel) return;
@@ -8694,7 +8930,7 @@ function openAgentEditor(id){
   if(full) full.classList.toggle('hidden',!agUsingFull);
   const mem=document.getElementById('agMemory'); if(mem) mem.checked=a?a.memory!==false:true;
   agModelFill(a?a.model:(state.model||''));
-  agSegment(a?a.thinking:'mid');
+  agSegment(a?a.thinking:'auto');   /* v46.33 没选过就是自动，由模型决定思考深度 */
   const face=document.getElementById('agFace');
   if(face) face.innerHTML=window.agAvatarData?'<img src="'+String(window.agAvatarData).replace(/"/g,'&quot;')+'" alt="">':'<span>＋</span>';
   const del=document.getElementById('agDanger');
@@ -9509,7 +9745,7 @@ if(dock){
     return '<div class="hd-sep2"><span>我和他</span></div>'
       +'<div class="hd-fld-row">'
       +'<div class="hd-fld"><div class="hd-fld-l">你的名字</div><input id="hdInA" maxlength="12" placeholder="留个名字" value="'+escA(hdGet('a',''))+'"></div>'
-      +'<div class="hd-fld"><div class="hd-fld-l">TA 的名字</div><input id="hdInB" maxlength="12" placeholder="TA" value="'+escA(hdGet('b',''))+'"></div>'
+      +'<div class="hd-fld"><div class="hd-fld-l"> TA 的名字</div><div class="hd-fld-v">在角色卡里改</div></div>'
       +'</div>'
       +'<div class="hd-fld-row">'
       +'<div class="hd-fld"><div class="hd-fld-l">起始日</div><input id="hdInSince" type="date" value="'+escA(hdGet('since',''))+'"></div>'
