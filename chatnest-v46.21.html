@@ -7789,11 +7789,15 @@ function msgAgentId(){
   }catch(e){}
   return state.homeAgent || state.agentId || 'ji';
 }
+/* 卡片上写的是这句话「说出来」的时刻（消息自己的 timestamp），不是收进收藏的时刻。
+   不是今年的补上年份，免得跨年之后两批句子混在一起分不清。 */
 function favWhen(at){
-  const d=new Date(+at||0);
-  if(isNaN(d.getTime())) return '';
+  if(!at) return '';
+  const d=new Date(+at);
+  if(isNaN(d.getTime()) || d.getFullYear()<2015) return '';
   const p=function(n){ return String(n).padStart(2,'0'); };
-  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  const md=p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  return d.getFullYear()===new Date().getFullYear() ? md : (d.getFullYear()+'-'+md);
 }
 async function favAdd(msg, kind){
   const text=String(msg.dataset.raw||'').trim();
