@@ -261,7 +261,7 @@ svg{display:block}
   color:#4f58a8;background:rgba(127,140,240,.24)}
 [data-theme="dark"] .ct-unread{color:#d3d9fa;background:rgba(127,140,240,.30)}
 #stream{flex:1;overflow-y:auto;overflow-x:hidden;padding:calc(env(safe-area-inset-top) + 62px) 14px calc(116px + env(safe-area-inset-bottom));min-height:0;scroll-behavior:auto}
-.stream-inner{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.stream-inner{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 /* v45.21 一次性铺历史时别让 40 条消息同时跑入场动画（首帧会明显卡一下）；
    铺完就摘掉，之后新消息照常有 rise */
 .stream-inner.hist .msg{animation:none}
@@ -289,7 +289,7 @@ svg{display:block}
 .msg.user .col{align-items:flex-end}
 /* v46.01 时间戳跟思考链同一套：独立色阶 + 反向柔影 + .2px 同色描边。
    它比思考链再淡一档（10px 的小字，淡一点才不抢），但比 --text3 稳得多。 */
-.msg .mtime{font-size:10px;color:var(--mt-fg);margin-top:3px;letter-spacing:.03em;
+.msg .mtime{font-size:10px;color:var(--mt-fg);margin-top:5px;letter-spacing:.03em;
   text-shadow:var(--thk-ts);-webkit-text-stroke:.2px currentColor}
 html{--mt-fg:rgba(27,31,40,.55)}
 html[data-theme="dark"]{--mt-fg:rgba(226,232,245,.60)}
@@ -6770,9 +6770,9 @@ function bubbleEl(m){
     if(s.type==='text'){
       const chunks=splitAiText(s.text);
       chunks.forEach((c,i)=>{
-        /* v45.13 按句拆开后一批会有好几条：时间只印在最后一条上，不然一串"16:30" */
-        const mtOne=(i===chunks.length-1)?mt:'';
-        frag.appendChild(aiMsgNode(c,{cont:false, thinking:i===0&&first?(m.thinking||''):'', tsum:i===0&&first?(m.thinking_summary||''):'', tsec:i===0&&first?(m.thinking_seconds||0):0, mid:m.id||'', mtime:mtOne, raw:plainText}));
+        /* v46.62：一条回复按空行拆成几条，既然看着是几条消息，每条就都带时间。
+           时间取这条消息自己的 timestamp（拆出来的几条同一刻），不再只在最后一条上印。 */
+        frag.appendChild(aiMsgNode(c,{cont:false, thinking:i===0&&first?(m.thinking||''):'', tsum:i===0&&first?(m.thinking_summary||''):'', tsec:i===0&&first?(m.thinking_seconds||0):0, mid:m.id||'', mtime:mt, raw:plainText}));
       });
       if(chunks.length) first=false;
     }else{
@@ -7301,7 +7301,7 @@ async function send(silentUser, opt){
         segsT.forEach(s=>{
           if(s.type==='text'){
             const arrT=splitAiText(s.text).filter(c=>c.trim());
-            arrT.forEach((c,i)=>{ fragT.appendChild(aiMsgNode(c,{cont:false,thinking:'',mtime:(i===arrT.length-1?clockT:''),raw:tailTxt})); });
+            arrT.forEach((c)=>{ fragT.appendChild(aiMsgNode(c,{cont:false,thinking:'',mtime:clockT,raw:tailTxt})); });
           }else{
             genImage(s.prompt).then(url=>{ const node=imgDoneNode(url);
               if(!hasTextT && ab.isConnected) ab.replaceWith(node); else $('streamInner').appendChild(node);
@@ -7332,7 +7332,7 @@ async function send(silentUser, opt){
         if(s.type==='text'){
           const chunks=splitAiText(s.text);
           chunks.forEach((c,i)=>{
-            frag.appendChild(aiMsgNode(c,{cont:false, thinking:(first&&i===0)?tBuf:'', tsum:(first&&i===0)?tSum:'', tsec:(first&&i===0)?tSec:0, live:true, mtime:(i===chunks.length-1?clock:''), raw:plainText}));
+            frag.appendChild(aiMsgNode(c,{cont:false, thinking:(first&&i===0)?tBuf:'', tsum:(first&&i===0)?tSum:'', tsec:(first&&i===0)?tSec:0, live:true, mtime:clock, raw:plainText}));
           });
           if(chunks.length) first=false;
         }else{
