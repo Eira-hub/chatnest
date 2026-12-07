@@ -6509,10 +6509,12 @@ function aiMsgNode(chunk, o){
   if(!o.cont && o.thinking && thinkOn()) colPre+='<details class="think">'+thinkHead(thinkLabel(o.tsum, o.tsec), !!o.live)+'<div class="tk-body">'+esc(o.thinking)+'</div></details>';
   if(chunk) inner+='<div class="body">'+md(chunk)+'</div>';
   const av = o.cont ? '<div class="avatar"></div>' : '<div class="avatar">'+avatarSvg('ai')+'</div>';
-  el.innerHTML = av+'<div class="col">'+(colPre||'')+'<div class="bubble">'+inner+'</div>'+(o.mtime?'<div class="mtime'+(o.mdim?' dim':'')+'">'+o.mtime+'</div>':'')+'</div>';
+  const mtAttr = o.g ? (' data-g="'+esc(o.g)+'" data-ts="'+(o.ts||'')+'"') : '';
+  el.innerHTML = av+'<div class="col">'+(colPre||'')+'<div class="bubble">'+inner+'</div>'+(o.mtime?'<div class="mtime'+(o.mdim?' dim':'')+'"'+mtAttr+'>'+o.mtime+'</div>':'')+'</div>';
   el.dataset.mid=o.mid||'';
   el.dataset.think=o.thinking||'';   /* v45.74 修改记忆要读原文 */
   el.dataset.raw=o.raw||'';   /* v34 长按操作要用原始文本 */
+  if(o.g) mtimePolishSoon();
   return el;
 }
 function voiceMsgNode(text){
@@ -6744,7 +6746,17 @@ function bubbleEl(m){
 
   const isUser = msgRole(m) === 'user';
   /* v36.68 时间：优先后端字段（多名字兼容），后端没存就用本地发送时刻缓存，都没有才不显示 */
-  const mt = fmtTimeSmart(m.created_at||m.time||m.timestamp||'') || lookupMsgTime(m);
+  const mtRaw = m.created_at||m.time||m.timestamp||'';
+  const mt = fmtTimeSmart(mtRaw) || lookupMsgTime(m);
+  /* 毫秒原值留给「同一组补秒」用 */
+  const mtMs = (function(v){
+    if(v===undefined||v===null||v==='') return 0;
+    if(typeof v==='number') return v>1e12? v : v*1000;
+    const q=String(v).trim();
+    if(/^\d{10,13}$/.test(q)) return +q>1e12? +q : +q*1000;
+    const t=Date.parse(/\d-\d/.test(q)? q.replace(' ','T') : q);
+    return isNaN(t)?0:t;
+  })(mtRaw);
   if(isUser){
     /* v38.9 邀请卡片历史渲染：标记消息还原成卡片 */
     const imv=(m.text||'').match(INVITE_RE);
@@ -6775,7 +6787,7 @@ function bubbleEl(m){
       chunks.forEach((c,i)=>{
         /* v46.62：一条回复按空行拆成几条，既然看着是几条消息，每条就都带时间。
            时间取这条消息自己的 timestamp（拆出来的几条同一刻），不再只在最后一条上印。 */
-        frag.appendChild(aiMsgNode(c,{cont:false, thinking:i===0&&first?(m.thinking||''):'', tsum:i===0&&first?(m.thinking_summary||''):'', tsec:i===0&&first?(m.thinking_seconds||0):0, mid:m.id||'', mtime:mt, mdim:i<chunks.length-1, raw:plainText}));
+        frag.appendChild(aiMsgNode(c,{cont:false, thinking:i===0&&first?(m.thinking||''):'', tsum:i===0&&first?(m.thinking_summary||''):'', tsec:i===0&&first?(m.thinking_seconds||0):0, mid:m.id||'', mtime:mt, mdim:i<chunks.length-1, g:(m.seg_group||''), ts:mtMs, raw:plainText}));
       });
       if(chunks.length) first=false;
     }else{
@@ -7138,7 +7150,7 @@ async function send(silentUser, opt){
   document.querySelectorAll('.think .tk-t[data-tk-live]').forEach(function(el){ el.removeAttribute('data-tk-live'); });
   _busy++;                               /* v46.36 串行化：一条说完再发下一条 */
   const myCtl = new AbortController();
-  let tBuf = '', xBuf = '', had = false, err = null;
+  let tBuf = '', xBuf = '', had = false, err = null, doneSegs = null;
   let tSum = '', tStart = 0, tSec = 0;   /* v45.72 思考总结 / 起算时刻 / 秒数 */
   let sDone = 0, tDone = false, sChars = 0;   /* v36.68 已完结段落数/思考已挂；v40.20 sChars=当前轮已弹字符数（行动前冲刷用） */
   let finished = false;           /* v36.71 流是否已结束（定时器弹段用） */
@@ -7200,6 +7212,9 @@ async function send(silentUser, opt){
               if(dirty) mirrorSave(list);
             }
           }catch(e){}
+        }else if(ev==='done'){
+          /* v46.64 后端把这条回复按段存成了几条消息（每条一个时间），收尾照它渲染 */
+          doneSegs = (obj && obj.segments && obj.segments.length) ? obj.segments : null;
         }else if(ev==='ctx'){   /* v40.45 自动整理完成后：环回落到新占用 */
           setCtxRing(obj.tokens, obj.budget);
         }else if(ev==='thinking'){
@@ -7322,6 +7337,20 @@ async function send(silentUser, opt){
     if(!err){
       myLive.forEach(n=>{ if(n.parentNode) n.parentNode.removeChild(n); });   /* v36.71 先移除流式期间弹出的段落，再统一重渲染，否则会发两遍 */
       myLive.length = 0;
+      if(doneSegs){
+        /* 每段已经是库里独立的一条，时间各是各的（几秒之差），不再本地重切 */
+        const fseg=document.createDocumentFragment();
+        doneSegs.forEach(function(sg){
+          fseg.appendChild(bubbleEl({id:sg.id, role:'assistant', text:sg.text, timestamp:sg.timestamp,
+            seg_group:sg.seg_group||'', seg_index:sg.seg_index||0,
+            thinking:(sg.seg_index===0? tBuf:''),
+            thinking_summary:(sg.seg_index===0? tSum:''),
+            thinking_seconds:(sg.seg_index===0? tSec:0)}));
+        });
+        ab.replaceWith(fseg);
+        mtimePolishSoon();
+        scrollToBottom(true);
+      }else{
       const vText=extractVoice(xBuf);
       const bodyText=vText!==null?vText:xBuf.trim();
       const frag=document.createDocumentFragment();
@@ -7354,6 +7383,7 @@ async function send(silentUser, opt){
       });
       if(vText) frag.appendChild(voiceMsgNode(vText));
       if(hasText) ab.replaceWith(frag);   /* 纯图时保留 typing 气泡等图，避免消息消失 */
+      }
     }else{
       const vb=document.createElement('div'); vb.innerHTML=makeVoiceBar(xBuf.trim());
       const bb=ab.querySelector('.bubble');
@@ -7823,6 +7853,39 @@ async function favAdd(msg, kind){
     delete MEM_FAV[aid];
     toast(r && r.dup ? '这句已经收过了' : '收好了', 1400);
   }catch(e){ toast('没收上，再试一次',1600); }
+}
+/* v46.64 同一条回复拆成的几条，时间只差几秒：分钟粒度下会显示成一模一样的一串。
+   这一组里只要有两条的分钟相同，就把这一组全部补到秒——需要区分的时候才精确。 */
+var _mtq=false;
+function mtimePolishSoon(){
+  if(_mtq) return;
+  _mtq=true;
+  requestAnimationFrame(function(){ _mtq=false; mtimePolish(); });
+}
+function mtimePolish(){
+  var map={};
+  document.querySelectorAll('#streamInner .mtime[data-g]').forEach(function(n){
+    var g=n.getAttribute('data-g');
+    if(!g) return;
+    (map[g]=map[g]||[]).push(n);
+  });
+  Object.keys(map).forEach(function(g){
+    var list=map[g];
+    if(list.length<2) return;
+    var txts=list.map(function(n){ return (n.textContent||'').trim(); });
+    if(new Set(txts).size===list.length) return;   /* 分钟本来就各不相同，不用补 */
+    list.forEach(function(n){
+      if(n.getAttribute('data-sec')) return;
+      var t=(n.textContent||'').trim();
+      if(!/:\d\d$/.test(t)) return;
+      var ms=+n.getAttribute('data-ts');
+      if(!ms) return;
+      var d=new Date(ms);
+      if(isNaN(d.getTime())) return;
+      n.textContent=t+':'+String(d.getSeconds()).padStart(2,'0');
+      n.setAttribute('data-sec','1');
+    });
+  });
 }
 var FAV = {aid:'', items:[], tab:0, audio:null, cur:''};
 var FAV_AURL = {};                 /* fid -> objectURL，同一条不重复请求 */
